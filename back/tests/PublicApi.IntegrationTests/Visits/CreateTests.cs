@@ -3,7 +3,6 @@ using System.Net.Http.Json;
 using Infrastructure.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using PublicApi.Endpoints.Users;
 using PublicApi.Endpoints.Visits;
 
 namespace PublicApi.IntegrationTests.Visits;
@@ -73,14 +72,7 @@ public class CreateTests : BaseIntegrationTest
     {
         // Arrange
         var request = new Create.CreateRequest(1, 1, new() { ["1-0"] = "for title 2" });
-        var formContent = new FormUrlEncodedContent([
-            new("Email", "user@gmail.com"),
-            new("Password", "useruser"),
-        ]);
-
-        var loginResponse = await _client.PostAsync("/users/login", formContent);
-        var loginResult = await loginResponse.Content.ReadFromJsonAsync<Login.LoginResponse>();
-        _client.DefaultRequestHeaders.Authorization = new(loginResult!.SessionId);
+        await AuthenticateAsync("user@gmail.com", "useruser");
 
         // Act
         var response = await _client.PostAsJsonAsync("/visits/create", request);
@@ -94,14 +86,7 @@ public class CreateTests : BaseIntegrationTest
     {
         // Arrange
         var request = new Create.CreateRequest(1, 1, new() { ["1-100"] = "for title 1, it can't have data" });
-        var formContent = new FormUrlEncodedContent([
-            new("Email", "medic@gmail.com"),
-            new("Password", "medicmedic"),
-        ]);
-
-        var loginResponse = await _client.PostAsync("/users/login", formContent);
-        var loginResult = await loginResponse.Content.ReadFromJsonAsync<Login.LoginResponse>();
-        _client.DefaultRequestHeaders.Authorization = new(loginResult!.SessionId);
+        await AuthenticateAsync("medic@gmail.com", "medicmedic");
 
         // Act
         var response = await _client.PostAsJsonAsync("/visits/create", request);
@@ -118,19 +103,29 @@ public class CreateTests : BaseIntegrationTest
     {
         // Arrange
         var request = new Create.CreateRequest(1, 1, new() { ["1-0"] = "for title 2, it can have data" });
-        var formContent = new FormUrlEncodedContent([
-            new("Email", "medic@gmail.com"),
-            new("Password", "medicmedic"),
-        ]);
-
-        var loginResponse = await _client.PostAsync("/users/login", formContent);
-        var loginResult = await loginResponse.Content.ReadFromJsonAsync<Login.LoginResponse>();
-        _client.DefaultRequestHeaders.Authorization = new(loginResult!.SessionId);
+        await AuthenticateAsync("medic@gmail.com", "medicmedic");
 
         // Act
         var response = await _client.PostAsJsonAsync("/visits/create", request);
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+    }
+
+    private async Task AuthenticateAsync(string email, string password)
+    {
+        var formContent = new FormUrlEncodedContent([
+            new("Email", email),
+            new("Password", password),
+        ]);
+
+        var response = await _client.PostAsync("/accounts/login", formContent);
+        response.EnsureSuccessStatusCode();
+
+        Assert.True(response.Headers.TryGetValues("Set-Cookie", out var cookies));
+        var cookie = cookies!.First().Split(';', 2)[0];
+        Assert.StartsWith("revomed_session=", cookie);
+
+        _client.DefaultRequestHeaders.Add("Cookie", cookie);
     }
 }

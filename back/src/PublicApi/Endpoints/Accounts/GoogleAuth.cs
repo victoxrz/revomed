@@ -1,10 +1,10 @@
 ﻿using AppCore.Interfaces.Repository;
-using AppCore.Interfaces.Services;
 using Google.Apis.Auth;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using PublicApi.Authentication;
 using PublicApi.Endpoints.Addons;
-using StackExchange.Redis;
 
 namespace PublicApi.Endpoints.Accounts;
 
@@ -12,20 +12,18 @@ public class GoogleAuth : BaseEndpoint
 {
     public record GoogleAuthRequest(string IdToken);
 
-    public record GoogleAuthResponse(string SessionId);
+    public record GoogleAuthResponse(int UserId, string Email, string UserRole);
 
     public override RouteHandlerBuilder Configure(IEndpointRouteBuilder app)
     {
         return app.MapPost(Tag.ToLower() + "/google-auth", HandleAsync).AllowAnonymous().WithTags(Tag);
     }
 
-    private async Task<IResult> HandleAsync(
+    private async Task<Results<BadRequest<ErrorResponse>, Ok<GoogleAuthResponse>>> HandleAsync(
         [FromBody] GoogleAuthRequest request,
         HttpContext httpContext,
         IUserRepository repo,
-        ISessionStore sessionStore,
         IConfiguration config,
-        HttpClient http,
         CancellationToken ct = default
     )
     {
@@ -49,29 +47,13 @@ public class GoogleAuth : BaseEndpoint
                 return TypedResults.BadRequest(new ErrorResponse("User not found. Please sign up first."));
 
             // 4. Create session
-            var userAgent = httpContext.Request.Headers.UserAgent.ToString();
-            var ipAddress = httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+            await httpContext.SignInUserAsync(user);
 
-            var session = new UserSession(
-                user.Id,
-                user.Email,
-                user.UserRole.ToString(),
-                userAgent,
-                ipAddress,
-                DateTime.UtcNow
-            );
-
-            var sessionId = await sessionStore.CreateSessionAsync(session, ct);
-
-            return TypedResults.Ok(new GoogleAuthResponse(sessionId));
+            return TypedResults.Ok(new GoogleAuthResponse(user.Id, user.Email, user.UserRole.ToString()));
         }
         catch (InvalidJwtException)
         {
             return TypedResults.BadRequest(new ErrorResponse("Invalid Google token"));
-        }
-        catch (RedisConnectionException)
-        {
-            return TypedResults.InternalServerError(new ErrorResponse("Session store unavailable"));
         }
     }
 }

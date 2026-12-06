@@ -1,7 +1,6 @@
 ﻿using System.Security.Claims;
-using AppCore.Interfaces.Repository;
-using Domain.Entities.Users;
 using Domain.Enums;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 
 namespace PublicApi.Endpoints.Addons;
@@ -12,11 +11,10 @@ public static class ClaimsPrincipalExtensions
     // i consider Redis a valid source of truth =>
     // improve session management (logout, password change, email change)
     // maybe as a policy or some
-    public static async Task<(int userId, IResult? error)> AuthorizeSelfAccessAsync(
-        this ClaimsPrincipal claims,
-        int requestedUserId,
-        UserRole[] requiredRoles
-    )
+    public static async Task<(
+        int userId,
+        Results<UnauthorizedHttpResult, ForbidHttpResult>? error
+    )> AuthorizeSelfAccessAsync(this ClaimsPrincipal claims, int requestedUserId, UserRole[] requiredRoles)
     {
         var userIdClaim = claims.FindFirstValue(ClaimTypes.NameIdentifier);
         var roleClaim = claims.FindFirstValue(ClaimTypes.Role);

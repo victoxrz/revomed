@@ -1,8 +1,9 @@
 ﻿using AppCore.Interfaces.Repository;
-using AppCore.Interfaces.Services;
 using FluentValidation;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using PublicApi.Authentication;
 using PublicApi.Endpoints.Addons;
 
 namespace PublicApi.Endpoints.Accounts;
@@ -11,7 +12,7 @@ public class Signup : BaseEndpoint
 {
     public record SignupRequest(string Email, string Password);
 
-    public record SignupResponse(string SessionId);
+    public record SignupResponse(int UserId, string Email, string UserRole);
 
     public class SignupRequestValidator : AbstractValidator<SignupRequest>
     {
@@ -26,18 +27,14 @@ public class Signup : BaseEndpoint
     public override RouteHandlerBuilder Configure(IEndpointRouteBuilder app)
     {
         return app.MapPost(Tag.ToLower() + "/signup", HandleAsync)
-            .DisableAntiforgery()
             .WithValidation<SignupRequest>()
             .AllowAnonymous()
             .WithTags(Tag);
     }
 
-    public async Task<IResult> HandleAsync(
-        [FromForm] SignupRequest request,
-        IUserRepository repo,
-        ISessionStore sessionStore,
-        HttpContext httpContext
-    )
+    public async Task<
+        Results<Ok<SignupResponse>, InternalServerError<ErrorResponse>, BadRequest<ErrorResponse>>
+    > HandleAsync([FromForm] SignupRequest request, IUserRepository repo, HttpContext httpContext)
     {
         if (await repo.SignupAsync(request.Email, request.Password))
         {
@@ -50,21 +47,9 @@ public class Signup : BaseEndpoint
                 );
             }
 
-            var userAgent = httpContext.Request.Headers.UserAgent.ToString();
-            var ipAddress = httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+            await httpContext.SignInUserAsync(user);
 
-            var session = new UserSession(
-                user.Id,
-                user.Email,
-                user.UserRole.ToString(),
-                userAgent,
-                ipAddress,
-                DateTime.UtcNow
-            );
-
-            var sessionId = await sessionStore.CreateSessionAsync(session);
-
-            return TypedResults.Ok(new SignupResponse(sessionId));
+            return TypedResults.Ok(new SignupResponse(user.Id, user.Email, user.UserRole.ToString()));
         }
         else
         {

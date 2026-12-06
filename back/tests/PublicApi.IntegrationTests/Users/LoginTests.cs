@@ -2,7 +2,7 @@
 using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using PublicApi.Endpoints.Users;
+using PublicApi.Endpoints.Accounts;
 
 namespace PublicApi.IntegrationTests.Users;
 
@@ -28,7 +28,7 @@ public class LoginTests : BaseIntegrationTest
     }
 
     [Fact]
-    public async Task Login_ValidCredentials_ReturnsToken()
+    public async Task Login_ValidCredentials_ReturnsUserAndSetsCookie()
     {
         // Arrange
         var formContent = new FormUrlEncodedContent([
@@ -37,14 +37,17 @@ public class LoginTests : BaseIntegrationTest
         ]);
 
         // Act
-        var response = await _client.PostAsync("/users/login", formContent);
+        var response = await _client.PostAsync("/accounts/login", formContent);
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.True(response.Headers.TryGetValues("Set-Cookie", out var cookies));
+        Assert.Contains(cookies!, cookie => cookie.StartsWith("revomed_session="));
 
         var result = await response.Content.ReadFromJsonAsync<Login.LoginResponse>();
         Assert.NotNull(result);
-        Assert.NotEmpty(result!.SessionId);
+        Assert.Equal(_testEmail, result!.Email);
+        Assert.True(result.UserId > 0);
     }
 
     [Fact]
@@ -57,7 +60,7 @@ public class LoginTests : BaseIntegrationTest
         ]);
 
         // Act
-        var response = await _client.PostAsync("/users/login", formContent);
+        var response = await _client.PostAsync("/accounts/login", formContent);
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -76,7 +79,7 @@ public class LoginTests : BaseIntegrationTest
         ]);
 
         // Act
-        var response = await _client.PostAsync("/users/login", formContent);
+        var response = await _client.PostAsync("/accounts/login", formContent);
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);

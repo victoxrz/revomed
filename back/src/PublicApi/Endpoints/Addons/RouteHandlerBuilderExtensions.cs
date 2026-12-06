@@ -6,12 +6,11 @@ namespace PublicApi.Endpoints.Addons;
 
 public static class RouteHandlerBuilderExtensions
 {
-    public static RouteHandlerBuilder RequireRoles(this RouteHandlerBuilder builder, params UserRole[] roles)
+    public static TBuilder RequireRoles<TBuilder>(this TBuilder builder, params UserRole[] roles)
+        where TBuilder : IEndpointConventionBuilder
     {
         var roleNames = roles.Select(r => r.ToString());
-
-        // ClaimTypes.Role resolves to "http://schemas.microsoft.com/ws/2008/06/identity/claims/role"
-        return builder.RequireAuthorization(policy => policy.RequireClaim(ClaimTypes.Role, roleNames));
+        return builder.RequireAuthorization(policy => policy.RequireRole(roleNames));
     }
 
     /// <summary>

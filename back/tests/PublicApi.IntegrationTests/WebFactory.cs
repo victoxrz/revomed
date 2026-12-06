@@ -6,9 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Npgsql;
-using StackExchange.Redis;
 using Testcontainers.PostgreSql;
-using Testcontainers.Redis;
 
 namespace PublicApi.IntegrationTests;
 
@@ -21,12 +19,9 @@ public class WebFactory : WebApplicationFactory<Program>, IAsyncLifetime
         .WithPassword("test_postgres")
         .Build();
 
-    private readonly RedisContainer _redisContainer = new RedisBuilder().WithImage("redis:7-alpine").Build();
-
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         await _dbContainer.StartAsync();
-        await _redisContainer.StartAsync();
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -49,27 +44,13 @@ public class WebFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
                 options.UseNpgsql(dataSource);
             });
-
-            var cacheDescriptor = services.SingleOrDefault(s =>
-                s.ServiceType == typeof(StackExchange.Redis.IConnectionMultiplexer)
-            );
-
-            if (cacheDescriptor != null)
-                services.Remove(cacheDescriptor);
-
-            services.AddSingleton<StackExchange.Redis.IConnectionMultiplexer>(sp =>
-            {
-                var options = ConfigurationOptions.Parse(_redisContainer.GetConnectionString(), true);
-                options.AbortOnConnectFail = false;
-                return ConnectionMultiplexer.Connect(options);
-            });
         });
     }
 
-    async Task IAsyncLifetime.DisposeAsync()
+    public override async ValueTask DisposeAsync()
     {
         await _dbContainer.StopAsync();
-        await _redisContainer.StopAsync();
+        await base.DisposeAsync();
     }
 
     // After the host is created we run migrations + seed using the real service provider

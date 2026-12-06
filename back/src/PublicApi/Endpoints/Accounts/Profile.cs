@@ -1,8 +1,8 @@
-﻿using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using AppCore.Interfaces.Repository;
 using Domain.Enums;
 using Mapster;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using PublicApi.Endpoints.Addons;
 
@@ -43,12 +43,15 @@ public class Profile : BaseEndpoint
     // so i should use mapster just to ignore some properties
     public override RouteHandlerBuilder Configure(IEndpointRouteBuilder app)
     {
-        return app.MapGet(Tag.ToLower() + "/profile", HandleAsync).RequireAuthorization().WithTags(Tag);
+        return app.MapGet(Tag.ToLower() + "/profile", HandleAsync).WithTags(Tag);
     }
 
-    private async Task<IResult> HandleAsync(HttpContext context, IUserRepository repo)
+    private async Task<
+        Results<BadRequest<ErrorResponse>, Ok<GetUserResponse>, Ok<GetMedicResponse>, Ok<GetPatientResponse>>
+    > HandleAsync(HttpContext context, IUserRepository repo)
     {
         var email = context.User.FindFirstValue(ClaimTypes.Email);
+
         if (string.IsNullOrEmpty(email))
             return TypedResults.BadRequest(new ErrorResponse("Try to log in again"));
 
