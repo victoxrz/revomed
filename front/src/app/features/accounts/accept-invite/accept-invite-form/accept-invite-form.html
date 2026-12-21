@@ -1,0 +1,17 @@
+<form [formGroup]="inviteForm" (ngSubmit)="onSubmit()">
+  <div hlmFieldGroup class="mb-3 gap-3">
+    <div hlmField>
+      <label hlmFieldLabel for="password">Set Password</label>
+      <!-- might be good to add hints -->
+      <input
+        hlmInput
+        id="password"
+        type="password"
+        formControlName="password"
+        autocomplete="new-password"
+      />
+      <revomed-field-error [control]="inviteForm.controls.password" />
+    </div>
+  </div>
+  <button hlmBtn type="submit" class="w-full">Accept invitation</button>
+</form>

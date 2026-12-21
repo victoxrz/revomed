@@ -9,7 +9,7 @@ namespace PublicApi.Endpoints.Patients;
 
 public class List : BaseEndpoint
 {
-    public record ListItem(int Id, string FirstName, string LastName, DateOnly Birthday, Gender Gender);
+    public record ListItem(int Id, string FirstName, string LastName, string IdnpSuffix);
 
     public record ListResponse(IEnumerable<ListItem> Patients, int TotalCount);
 
@@ -37,7 +37,12 @@ public class List : BaseEndpoint
         var items = await patients
             .Skip((Page - 1) * PageSize)
             .Take(PageSize)
-            .Select(p => new ListItem(p.AccountId, p.FirstName, p.LastName, p.Birthday, p.Gender))
+            .Select(p => new ListItem(
+                p.AccountId,
+                p.FirstName,
+                p.LastName,
+                p.Idnp.Substring(p.Idnp.Length - 4)
+            ))
             .ToListAsync(ct);
 
         return TypedResults.Ok(new ListResponse(items, totalCount));

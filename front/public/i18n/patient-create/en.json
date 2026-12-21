@@ -1,0 +1,81 @@
+{
+  "sections": {
+    "identity": {
+      "title": "Identity",
+      "description": "Legal name and national IDNP number used to link future bookings and visits."
+    },
+    "demographics": {
+      "title": "Demographics",
+      "description": "Birthdate, biological gender, and blood type for clinical safety."
+    },
+    "contact": {
+      "title": "Contact & address",
+      "description": "Used for appointment reminders, check-in codes, and portal invitations."
+    },
+    "employment": {
+      "title": "Employment & insurance",
+      "description": "Occupation and active medical insurance policy identifier."
+    }
+  },
+  "fields": {
+    "firstName": {
+      "label": "First name",
+      "placeholder": "Elena"
+    },
+    "lastName": {
+      "label": "Last name",
+      "placeholder": "Rostova"
+    },
+    "patronymic": {
+      "label": "Patronymic (optional)",
+      "placeholder": "Victorovna"
+    },
+    "idnp": {
+      "label": "IDNP",
+      "placeholder": "2004012098451"
+    },
+    "birthday": {
+      "label": "Birthday"
+    },
+    "gender": {
+      "label": "Gender"
+    },
+    "bloodType": {
+      "label": "Blood type"
+    },
+    "email": {
+      "label": "Email",
+      "placeholder": "elena.rostova@mail.md"
+    },
+    "phone": {
+      "label": "Phone",
+      "placeholder": "+373 69 123 456"
+    },
+    "streetAddress": {
+      "label": "Street address",
+      "placeholder": "bd. Stefan cel Mare 148, ap. 12"
+    },
+    "country": {
+      "label": "Country",
+      "placeholder": "Republic of Moldova"
+    },
+    "job": {
+      "label": "Job",
+      "placeholder": "Software engineer"
+    },
+    "insurancePolicy": {
+      "label": "Insurance policy",
+      "placeholder": "CNAM-94820114"
+    }
+  },
+  "genderOptions": {
+    "Male": "Male",
+    "Female": "Female",
+    "Other": "Other"
+  },
+  "selectPlaceholder": "Select",
+  "actions": {
+    "cancel": "Cancel",
+    "submit": "Create patient record"
+  }
+}

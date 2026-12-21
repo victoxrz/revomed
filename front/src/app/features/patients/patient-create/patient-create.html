@@ -1,0 +1,37 @@
+<div class="flex min-h-screen w-full flex-col bg-background">
+  <header
+    class="flex min-h-12 w-full flex-wrap items-center justify-between gap-4 border-b border-border bg-background px-4 py-1"
+  >
+    <div class="flex items-center gap-2">
+      <a hlmBtn variant="ghost" size="xs" routerLink="/dashboard" class="gap-1 text-xs">
+        <ng-icon name="lucideArrowLeft" />
+        <span>Front desk</span>
+      </a>
+
+      <div class="flex items-center gap-2">
+        <ng-icon name="lucideHospital" size="1.2rem" />
+        <span class="font-medium">Revomed</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto flex w-full max-w-4xl flex-1 flex-col border-x border-border bg-background">
+    <div class="flex flex-col gap-1 border-b border-border px-6 py-4">
+      <h1 class="text-xl">Register patient</h1>
+      <p class="text-sm text-muted-foreground">
+        Create a verified patient record for bookings, triage, and portal access.
+      </p>
+    </div>
+
+    @if (error()) {
+      <div
+        role="alert"
+        class="mx-6 mt-4 rounded-md border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+      >
+        {{ error() }}
+      </div>
+    }
+
+    <revomed-patient-create-form (submitted)="register($event)" />
+  </main>
+</div>

@@ -24,7 +24,7 @@ public class Create : BaseEndpoint
         string StreetAddress,
         string Country,
         string Phone,
-        string InsurancePolicy
+        string? InsurancePolicy
     );
 
     public class CreateRequestValidator : AbstractValidator<CreateRequest>

@@ -17,8 +17,8 @@ namespace Infrastructure.Repositories.Users
             if (exists)
                 return new(error: "Patient with this IDNP already exists");
 
-            var isInsured = await provider.GetInsuranceStatusAsync(entity.InsurancePolicy);
-            entity.IsInsured = isInsured;
+            // var isInsured = await provider.GetInsuranceStatusAsync(entity.InsurancePolicy);
+            // entity.IsInsured = isInsured;
 
             await base.AddAsync(entity);
             return new(data: true);

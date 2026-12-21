@@ -1,0 +1,280 @@
+<ng-container *transloco="let t">
+  <form
+    [formGroup]="patientForm"
+    (ngSubmit)="onSubmit()"
+    class="flex flex-1 flex-col divide-y divide-border"
+  >
+    <!-- Identity -->
+    <section class="grid grid-cols-1 gap-6 p-6 md:grid-cols-12">
+      <div class="flex flex-col gap-1 md:col-span-4">
+        <h2 class="text-base">{{ t('patientCreate.sections.identity.title') }}</h2>
+        <p class="text-sm text-muted-foreground">
+          {{ t('patientCreate.sections.identity.description') }}
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:col-span-8">
+        <div hlmField>
+          <label hlmFieldLabel for="firstName">
+            {{ t('patientCreate.fields.firstName.label') }}
+          </label>
+          <input
+            hlmInput
+            id="firstName"
+            type="text"
+            formControlName="firstName"
+            autocomplete="given-name"
+            [placeholder]="t('patientCreate.fields.firstName.placeholder')"
+            maxlength="30"
+            required
+          />
+          <revomed-field-error [control]="patientForm.controls.firstName" />
+        </div>
+
+        <div hlmField>
+          <label hlmFieldLabel for="lastName">
+            {{ t('patientCreate.fields.lastName.label') }}
+          </label>
+          <input
+            hlmInput
+            id="lastName"
+            type="text"
+            formControlName="lastName"
+            autocomplete="family-name"
+            [placeholder]="t('patientCreate.fields.lastName.placeholder')"
+            maxlength="30"
+            required
+          />
+          <revomed-field-error [control]="patientForm.controls.lastName" />
+        </div>
+
+        <div hlmField>
+          <label hlmFieldLabel for="patronymic">
+            {{ t('patientCreate.fields.patronymic.label') }}
+          </label>
+          <input
+            hlmInput
+            id="patronymic"
+            type="text"
+            formControlName="patronymic"
+            autocomplete="additional-name"
+            [placeholder]="t('patientCreate.fields.patronymic.placeholder')"
+            maxlength="30"
+          />
+        </div>
+
+        <div hlmField>
+          <label hlmFieldLabel for="idnp">{{ t('patientCreate.fields.idnp.label') }}</label>
+          <input
+            hlmInput
+            id="idnp"
+            type="text"
+            formControlName="idnp"
+            inputmode="numeric"
+            [placeholder]="t('patientCreate.fields.idnp.placeholder')"
+            maxlength="13"
+            class="font-mono tabular-nums"
+            required
+          />
+          <revomed-field-error [control]="patientForm.controls.idnp" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Demographics & Clinical -->
+    <section class="grid grid-cols-1 gap-6 p-6 md:grid-cols-12">
+      <div class="flex flex-col gap-1 md:col-span-4">
+        <h2 class="text-base">{{ t('patientCreate.sections.demographics.title') }}</h2>
+        <p class="text-sm text-muted-foreground">
+          {{ t('patientCreate.sections.demographics.description') }}
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-3 md:col-span-8">
+        <div hlmField>
+          <label hlmFieldLabel for="birthday">
+            {{ t('patientCreate.fields.birthday.label') }}
+          </label>
+          <input
+            hlmInput
+            id="birthday"
+            type="date"
+            formControlName="birthday"
+            autocomplete="bday"
+            class="font-mono tabular-nums"
+            required
+          />
+          <revomed-field-error [control]="patientForm.controls.birthday" />
+        </div>
+
+        <div hlmField>
+          <label hlmFieldLabel for="gender">
+            {{ t('patientCreate.fields.gender.label') }}
+          </label>
+          <hlm-native-select class="w-full" selectId="gender" formControlName="gender">
+            <option hlmNativeSelectOption [value]="null" disabled>
+              {{ t('patientCreate.selectPlaceholder') }}
+            </option>
+            @for (option of genders; track option) {
+              <option hlmNativeSelectOption [value]="option">
+                {{ t('patientCreate.genderOptions.' + option) }}
+              </option>
+            }
+          </hlm-native-select>
+          <revomed-field-error [control]="patientForm.controls.gender" />
+        </div>
+
+        <div hlmField>
+          <label hlmFieldLabel for="bloodType">
+            {{ t('patientCreate.fields.bloodType.label') }}
+          </label>
+          <hlm-native-select class="w-full" selectId="bloodType" formControlName="bloodType">
+            <option hlmNativeSelectOption [value]="null" disabled>
+              {{ t('patientCreate.selectPlaceholder') }}
+            </option>
+            @for (option of bloodTypes; track option) {
+              <option hlmNativeSelectOption [value]="option">{{ option }}</option>
+            }
+          </hlm-native-select>
+          <revomed-field-error [control]="patientForm.controls.bloodType" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact & Address -->
+    <section class="grid grid-cols-1 gap-6 p-6 md:grid-cols-12">
+      <div class="flex flex-col gap-1 md:col-span-4">
+        <h2 class="text-base">{{ t('patientCreate.sections.contact.title') }}</h2>
+        <p class="text-sm text-muted-foreground">
+          {{ t('patientCreate.sections.contact.description') }}
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:col-span-8">
+        <div hlmField>
+          <label hlmFieldLabel for="email">
+            {{ t('patientCreate.fields.email.label') }}
+          </label>
+          <input
+            hlmInput
+            id="email"
+            type="email"
+            formControlName="email"
+            autocomplete="email"
+            inputmode="email"
+            [placeholder]="t('patientCreate.fields.email.placeholder')"
+            required
+          />
+          <revomed-field-error [control]="patientForm.controls.email" />
+        </div>
+
+        <div hlmField>
+          <label hlmFieldLabel for="phone">
+            {{ t('patientCreate.fields.phone.label') }}
+          </label>
+          <input
+            hlmInput
+            id="phone"
+            type="tel"
+            formControlName="phone"
+            autocomplete="tel"
+            inputmode="tel"
+            [placeholder]="t('patientCreate.fields.phone.placeholder')"
+            maxlength="15"
+            class="font-mono tabular-nums"
+            required
+          />
+          <revomed-field-error [control]="patientForm.controls.phone" />
+        </div>
+
+        <div hlmField class="sm:col-span-2">
+          <label hlmFieldLabel for="streetAddress">
+            {{ t('patientCreate.fields.streetAddress.label') }}
+          </label>
+          <input
+            hlmInput
+            id="streetAddress"
+            type="text"
+            formControlName="streetAddress"
+            autocomplete="street-address"
+            [placeholder]="t('patientCreate.fields.streetAddress.placeholder')"
+            maxlength="30"
+            required
+          />
+          <revomed-field-error [control]="patientForm.controls.streetAddress" />
+        </div>
+
+        <div hlmField>
+          <label hlmFieldLabel for="country">
+            {{ t('patientCreate.fields.country.label') }}
+          </label>
+          <input
+            hlmInput
+            id="country"
+            type="text"
+            formControlName="country"
+            autocomplete="country-name"
+            [placeholder]="t('patientCreate.fields.country.placeholder')"
+            maxlength="30"
+            required
+          />
+          <revomed-field-error [control]="patientForm.controls.country" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Employment & Insurance -->
+    <section class="grid grid-cols-1 gap-6 p-6 md:grid-cols-12">
+      <div class="flex flex-col gap-1 md:col-span-4">
+        <h2 class="text-base">{{ t('patientCreate.sections.employment.title') }}</h2>
+        <p class="text-sm text-muted-foreground">
+          {{ t('patientCreate.sections.employment.description') }}
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:col-span-8">
+        <div hlmField>
+          <label hlmFieldLabel for="job">
+            {{ t('patientCreate.fields.job.label') }}
+          </label>
+          <input
+            hlmInput
+            id="job"
+            type="text"
+            formControlName="job"
+            autocomplete="organization-title"
+            [placeholder]="t('patientCreate.fields.job.placeholder')"
+            maxlength="30"
+            required
+          />
+          <revomed-field-error [control]="patientForm.controls.job" />
+        </div>
+
+        <div hlmField>
+          <label hlmFieldLabel for="insurancePolicy">
+            {{ t('patientCreate.fields.insurancePolicy.label') }}
+          </label>
+          <input
+            hlmInput
+            id="insurancePolicy"
+            type="text"
+            formControlName="insurancePolicy"
+            [placeholder]="t('patientCreate.fields.insurancePolicy.placeholder')"
+            maxlength="15"
+            class="font-mono tabular-nums"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- Action Footer -->
+    <footer class="flex flex-wrap items-center justify-end gap-4 bg-muted/40 px-6 py-4">
+      <a hlmBtn variant="outline" routerLink="/dashboard">
+        {{ t('patientCreate.actions.cancel') }}
+      </a>
+      <button hlmBtn type="submit" [disabled]="submitting()">
+        {{ t('patientCreate.actions.submit') }}
+      </button>
+    </footer>
+  </form>
+</ng-container>

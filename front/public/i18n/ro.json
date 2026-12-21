@@ -1,0 +1,12 @@
+{
+  "validation": {
+    "required": "Acest câmp este obligatoriu.",
+    "email": "Introduceți o adresă de email validă.",
+    "pattern": "Valoarea nu corespunde formatului așteptat.",
+    "minlength": "Trebuie să conțină cel puțin {{ requiredLength }} caractere.",
+    "maxlength": "Trebuie să conțină cel mult {{ requiredLength }} caractere.",
+    "min": "Trebuie să fie cel puțin {{ min }}.",
+    "max": "Trebuie să fie cel mult {{ max }}.",
+    "idnp": "IDNP-ul trebuie să fie format din 13 cifre."
+  }
+}

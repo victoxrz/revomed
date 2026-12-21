@@ -1,0 +1,81 @@
+{
+  "sections": {
+    "identity": {
+      "title": "Identitate",
+      "description": "Numele legal și numărul IDNP național folosite pentru a lega viitoarele programări și vizite."
+    },
+    "demographics": {
+      "title": "Date demografice",
+      "description": "Data nașterii, sexul biologic și grupa sanguină pentru siguranța clinică."
+    },
+    "contact": {
+      "title": "Contact și adresă",
+      "description": "Folosite pentru memento-uri de programare, coduri de check-in și invitații în portal."
+    },
+    "employment": {
+      "title": "Angajare și asigurare",
+      "description": "Ocupația și identificatorul poliței de asigurare medicală active."
+    }
+  },
+  "fields": {
+    "firstName": {
+      "label": "Prenume",
+      "placeholder": "Elena"
+    },
+    "lastName": {
+      "label": "Nume",
+      "placeholder": "Rostova"
+    },
+    "patronymic": {
+      "label": "Patronimic (opțional)",
+      "placeholder": "Victorovna"
+    },
+    "idnp": {
+      "label": "IDNP",
+      "placeholder": "2004012098451"
+    },
+    "birthday": {
+      "label": "Data nașterii"
+    },
+    "gender": {
+      "label": "Sex"
+    },
+    "bloodType": {
+      "label": "Grupa sanguină"
+    },
+    "email": {
+      "label": "Email",
+      "placeholder": "elena.rostova@mail.md"
+    },
+    "phone": {
+      "label": "Telefon",
+      "placeholder": "+373 69 123 456"
+    },
+    "streetAddress": {
+      "label": "Adresă",
+      "placeholder": "bd. Ștefan cel Mare 148, ap. 12"
+    },
+    "country": {
+      "label": "Țara",
+      "placeholder": "Republica Moldova"
+    },
+    "job": {
+      "label": "Ocupație",
+      "placeholder": "Inginer software"
+    },
+    "insurancePolicy": {
+      "label": "Poliță de asigurare",
+      "placeholder": "CNAM-94820114"
+    }
+  },
+  "genderOptions": {
+    "Male": "Masculin",
+    "Female": "Feminin",
+    "Other": "Altul"
+  },
+  "selectPlaceholder": "Selectați",
+  "actions": {
+    "cancel": "Anulează",
+    "submit": "Creează fișa pacientului"
+  }
+}

@@ -2,7 +2,14 @@
 # This .gitignore file was automatically created by Microsoft(R) Visual Studio.
 ################################################################################
 
-/front/.vscode
-/revomed.tar
-/docker-compose.yaml
-/.vs
+# Visual Studio Code (anywhere in the project)
+.vscode/
+*.code-workspace
+
+# Visual Studio (anywhere in the project)
+.vs/
+*.rsuser
+*.suo
+*.user
+*.userosscache
+*.sln.docstates

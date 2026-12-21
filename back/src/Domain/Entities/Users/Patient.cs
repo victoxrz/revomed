@@ -18,8 +18,14 @@ public class Patient : Profile
     [Column(TypeName = "smallint")]
     public BloodType BloodType { get; set; }
 
+    private string? _insurancePolicy;
+
     [StringLength(30)]
-    public string InsurancePolicy { get; set; } = string.Empty;
+    public string? InsurancePolicy
+    {
+        get => _insurancePolicy;
+        set => _insurancePolicy = string.IsNullOrWhiteSpace(value) ? null : value;
+    }
 
     //TODO: https://www.pollydocs.org/ for retrying if aoam.cnam.gov.md is not available
     public bool? IsInsured { get; set; }

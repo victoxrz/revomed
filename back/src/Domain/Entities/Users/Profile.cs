@@ -17,6 +17,12 @@ public class Profile : BaseEntity
     [StringLength(30, MinimumLength = 1)]
     public string LastName { get; set; } = string.Empty;
 
+    private string? _patronymic;
+
     [StringLength(30)]
-    public string? Patronymic { get; set; }
+    public string? Patronymic
+    {
+        get => _patronymic;
+        set => _patronymic = string.IsNullOrWhiteSpace(value) ? null : value;
+    }
 }

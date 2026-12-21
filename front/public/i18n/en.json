@@ -1,0 +1,12 @@
+{
+  "validation": {
+    "required": "This field is required.",
+    "email": "Enter a valid email address.",
+    "pattern": "The value does not match the expected format.",
+    "minlength": "Must be at least {{ requiredLength }} characters.",
+    "maxlength": "Must be at most {{ requiredLength }} characters.",
+    "min": "Must be at least {{ min }}.",
+    "max": "Must be at most {{ max }}.",
+    "idnp": "IDNP must be exactly 13 digits."
+  }
+}
