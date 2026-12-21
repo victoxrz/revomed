@@ -23,7 +23,7 @@ public class Get : BaseEndpoint
         string StreetAddress,
         string Country,
         BloodType BloodType,
-        string InsurancePolicy,
+        string? InsurancePolicy,
         bool? IsInsured
     );
 

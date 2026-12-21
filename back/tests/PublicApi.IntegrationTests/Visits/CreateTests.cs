@@ -33,8 +33,6 @@ public class CreateTests : BaseIntegrationTest
                 {
                     UserName = MedicEmail,
                     Email = MedicEmail,
-                    FirstName = "Medic",
-                    LastName = "Medic",
                     EmailConfirmed = true,
                     Status = AccountStatus.Active,
                     Role = UserRole.Medic,
@@ -48,8 +46,6 @@ public class CreateTests : BaseIntegrationTest
                 {
                     UserName = UserEmail,
                     Email = UserEmail,
-                    FirstName = "User",
-                    LastName = "User",
                     EmailConfirmed = true,
                     Status = AccountStatus.Active,
                     Role = UserRole.Assistant,
@@ -61,17 +57,12 @@ public class CreateTests : BaseIntegrationTest
                 {
                     UserName = "patient@gmail.com",
                     Email = "patient@gmail.com",
-                    FirstName = "Test",
-                    LastName = "Patient",
                     EmailConfirmed = true,
                     Status = AccountStatus.Active,
                     Role = UserRole.Patient,
                 };
 
-                userManager
-                    .CreateAsync(patientAccount, "Patient123")
-                    .GetAwaiter()
-                    .GetResult();
+                userManager.CreateAsync(patientAccount, "Patient123").GetAwaiter().GetResult();
 
                 db.Patients.Add(
                     new Patient
@@ -113,7 +104,11 @@ public class CreateTests : BaseIntegrationTest
         await AuthenticateAsync(UserEmail, UserPassword);
 
         // Act
-        var response = await _client.PostAsJsonAsync("/visits/create", request);
+        var response = await _client.PostAsJsonAsync(
+            "/visits/create",
+            request,
+            TestContext.Current.CancellationToken
+        );
 
         // Assert
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
@@ -127,12 +122,19 @@ public class CreateTests : BaseIntegrationTest
         await AuthenticateAsync(MedicEmail, MedicPassword);
 
         // Act
-        var response = await _client.PostAsJsonAsync("/visits/create", request);
+        var response = await _client.PostAsJsonAsync(
+            "/visits/create",
+            request,
+            cancellationToken: TestContext.Current.CancellationToken
+        );
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
 
-        var responseContent = await response.Content.ReadFromJsonAsync<Microsoft.AspNetCore.Mvc.ProblemDetails>();
+        var responseContent =
+            await response.Content.ReadFromJsonAsync<Microsoft.AspNetCore.Mvc.ProblemDetails>(
+                cancellationToken: TestContext.Current.CancellationToken
+            );
         Assert.Equal("Visit does not follow the template", responseContent!.Detail);
     }
 
@@ -144,7 +146,11 @@ public class CreateTests : BaseIntegrationTest
         await AuthenticateAsync(MedicEmail, MedicPassword);
 
         // Act
-        var response = await _client.PostAsJsonAsync("/visits/create", request);
+        var response = await _client.PostAsJsonAsync(
+            "/visits/create",
+            request,
+            cancellationToken: TestContext.Current.CancellationToken
+        );
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -152,10 +158,7 @@ public class CreateTests : BaseIntegrationTest
 
     private async Task AuthenticateAsync(string email, string password)
     {
-        var formContent = new FormUrlEncodedContent([
-            new("Email", email),
-            new("Password", password),
-        ]);
+        var formContent = new FormUrlEncodedContent([new("Email", email), new("Password", password)]);
 
         var response = await _client.PostAsync("/accounts/login", formContent);
         response.EnsureSuccessStatusCode();

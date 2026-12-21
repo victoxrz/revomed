@@ -26,8 +26,6 @@ public class LoginTests : BaseIntegrationTest
                 {
                     UserName = _testEmail,
                     Email = _testEmail,
-                    FirstName = "Test",
-                    LastName = "Test",
                     EmailConfirmed = true,
                     Status = AccountStatus.Active,
                     Role = UserRole.Medic,
@@ -48,7 +46,11 @@ public class LoginTests : BaseIntegrationTest
         ]);
 
         // Act
-        var response = await _client.PostAsync("/accounts/login", formContent);
+        var response = await _client.PostAsync(
+            "/accounts/login",
+            formContent,
+            TestContext.Current.CancellationToken
+        );
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -66,12 +68,18 @@ public class LoginTests : BaseIntegrationTest
         ]);
 
         // Act
-        var response = await _client.PostAsync("/accounts/login", formContent);
+        var response = await _client.PostAsync(
+            "/accounts/login",
+            formContent,
+            TestContext.Current.CancellationToken
+        );
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
 
-        var problem = await response.Content.ReadFromJsonAsync<Microsoft.AspNetCore.Mvc.ProblemDetails>();
+        var problem = await response.Content.ReadFromJsonAsync<Microsoft.AspNetCore.Mvc.ProblemDetails>(
+            cancellationToken: TestContext.Current.CancellationToken
+        );
         Assert.Equal("Invalid email or password.", problem!.Detail);
     }
 
@@ -85,12 +93,18 @@ public class LoginTests : BaseIntegrationTest
         ]);
 
         // Act
-        var response = await _client.PostAsync("/accounts/login", formContent);
+        var response = await _client.PostAsync(
+            "/accounts/login",
+            formContent,
+            TestContext.Current.CancellationToken
+        );
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
 
-        var problem = await response.Content.ReadFromJsonAsync<Microsoft.AspNetCore.Mvc.ProblemDetails>();
+        var problem = await response.Content.ReadFromJsonAsync<Microsoft.AspNetCore.Mvc.ProblemDetails>(
+            cancellationToken: TestContext.Current.CancellationToken
+        );
         Assert.Equal("Invalid email or password.", problem!.Detail);
     }
 }

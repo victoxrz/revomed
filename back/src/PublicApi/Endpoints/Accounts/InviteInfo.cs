@@ -1,11 +1,8 @@
-﻿using System.Text;
-using Azure.Core;
-using Domain.Enums;
+﻿using Domain.Enums;
 using Infrastructure.Identity;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.WebUtilities;
 using PublicApi.Endpoints.Addons;
 
 namespace PublicApi.Endpoints.Accounts;
