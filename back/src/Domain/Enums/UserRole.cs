@@ -5,10 +5,14 @@ namespace Domain.Enums;
 [JsonConverter(typeof(JsonStringEnumConverter))]
 public enum UserRole : ushort
 {
-    // manually set the values to stay in sync with db
-    Patient = 0,
-    Medic = 1,
-    Admin = 2,
-    User = 3,
-    Assistant = 4,
+    Patient,
+    Medic,
+    Admin,
+    Assistant,
+}
+
+public static class UserRoleExtensions
+{
+    public static bool IsStaff(this UserRole role) =>
+        role is UserRole.Admin or UserRole.Assistant or UserRole.Medic;
 }

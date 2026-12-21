@@ -1,8 +1,11 @@
 ﻿using System.Security.Claims;
-using AppCore.Interfaces.Repository;
+using Domain.Entities.Users;
 using Domain.Enums;
+using Infrastructure.Data;
+using Infrastructure.Identity;
 using Mapster;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using PublicApi.Endpoints.Addons;
 
@@ -13,56 +16,78 @@ public class Profile : BaseEndpoint
     public record GetUserResponse
     {
         public int Id { get; init; }
-        public required string LastName { get; init; }
         public required string FirstName { get; init; }
+        public required string LastName { get; init; }
+        public string? Patronymic { get; init; }
         public required string Email { get; init; }
+        public string? PhoneNumber { get; init; }
         public UserRole UserRole { get; init; }
-    }
+    };
 
     public record GetMedicResponse : GetUserResponse
     {
         public required string Specialty { get; init; }
-    };
+    }
 
     public record GetPatientResponse : GetUserResponse
     {
-        public required string Patronymic { get; init; }
         public DateOnly Birthday { get; init; }
         public Gender Gender { get; init; }
+        public BloodType BloodType { get; init; }
         public required string Idnp { get; init; }
         public required string Job { get; init; }
-        public required string Phone { get; init; }
         public required string StreetAddress { get; init; }
         public required string Country { get; init; }
-        public BloodType BloodType { get; init; }
         public required string InsurancePolicy { get; init; }
-        public bool? IsInsured { get; init; }
-    };
-
-    // TODO: use the fact that ef core uses polymorphism so the user gets casted to the actual type
-    // so i should use mapster just to ignore some properties
-    public override RouteHandlerBuilder Configure(IEndpointRouteBuilder app)
-    {
-        return app.MapGet(Tag.ToLower() + "/profile", HandleAsync).WithTags(Tag);
+        public bool? IsInsure { get; init; }
     }
 
-    private async Task<
-        Results<BadRequest<ErrorResponse>, Ok<GetUserResponse>, Ok<GetMedicResponse>, Ok<GetPatientResponse>>
-    > HandleAsync(HttpContext context, IUserRepository repo)
+    public override RouteHandlerBuilder Configure(IEndpointRouteBuilder app)
     {
-        var email = context.User.FindFirstValue(ClaimTypes.Email);
+        return app.MapGet(Tag.ToLower() + "/profile", HandleAsync);
+    }
 
-        if (string.IsNullOrEmpty(email))
-            return TypedResults.BadRequest(new ErrorResponse("Try to log in again"));
+    private async Task<Results<ProblemHttpResult, Ok<GetUserResponse>>> HandleAsync(
+        ClaimsPrincipal claims,
+        UserManager<Account> userManager,
+        PostgresDbContext db,
+        CancellationToken ct
+    )
+    {
+        if (
+            !int.TryParse(claims.FindFirstValue(ClaimTypes.NameIdentifier), out var accountId)
+            || claims.FindFirstValue(ClaimTypes.Email) is not string email
+            || claims.FindFirstValue(ClaimTypes.MobilePhone) is not string phone
+            || !Enum.TryParse<UserRole>(claims.FindFirstValue(ClaimTypes.Role), out var role)
+        )
+            return Problems.BadRequest("Try to log in again");
 
-        var user = await repo.FindByEmail(email).SingleOrDefaultAsync();
+        var profile = await db
+            .Profiles.AsNoTracking()
+            .SingleOrDefaultAsync(x => x.AccountId == accountId, ct);
 
-        return (user?.UserRole) switch
+        if (profile is null)
+            return Problems.NotFound();
+
+        GetUserResponse? response = (role, profile) switch
         {
-            UserRole.User or UserRole.Admin => TypedResults.Ok(user.Adapt<GetUserResponse>()),
-            UserRole.Medic => TypedResults.Ok(user.Adapt<GetMedicResponse>()),
-            UserRole.Patient => TypedResults.Ok(user.Adapt<GetPatientResponse>()),
-            _ => TypedResults.BadRequest(new ErrorResponse("Try to log in again")),
+            (UserRole.Admin or UserRole.Assistant, _) => profile.Adapt<GetUserResponse>(),
+            (UserRole.Medic, Medic m) => m.Adapt<GetMedicResponse>(),
+            (UserRole.Patient, Patient p) => p.Adapt<GetPatientResponse>(),
+            _ => null,
         };
+
+        if (response is null)
+            return Problems.BadRequest("Try to log in again");
+
+        return TypedResults.Ok(
+            response with
+            {
+                Id = accountId,
+                Email = email,
+                PhoneNumber = phone,
+                UserRole = role,
+            }
+        );
     }
 }

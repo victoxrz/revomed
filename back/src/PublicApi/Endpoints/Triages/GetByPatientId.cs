@@ -1,5 +1,6 @@
 ﻿using AppCore.Interfaces.Repository;
 using Mapster;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using PublicApi.Endpoints.Addons;
 
@@ -21,21 +22,21 @@ public class GetByPatientId : BaseEndpoint
 
     public override RouteHandlerBuilder Configure(IEndpointRouteBuilder app)
     {
-        return app.MapGet(Tag.ToLower() + "/get", HandleAsync)
+        return app.MapGet(Tag.ToLower() + "/patients/{patientId}/latest", HandleAsync)
             .RequireAuthorization()
             .RequireRoles(Domain.Enums.UserRole.Medic, Domain.Enums.UserRole.Assistant)
             .WithTags(Tag);
     }
 
-    private async Task<IResult> HandleAsync(
-        [FromQuery] int patientId,
+    private async Task<Results<ProblemHttpResult, Ok<GetResponse>>> HandleAsync(
+        [FromRoute] int patientId,
         ITriageRepository repo,
         CancellationToken ct
     )
     {
         var response = await repo.GetByPatientId(patientId, ct);
         if (response == null)
-            return TypedResults.BadRequest();
+            return Problems.NotFound();
 
         return TypedResults.Ok(response.Adapt<GetResponse>());
     }

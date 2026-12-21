@@ -1,41 +1,55 @@
-﻿using AppCore.Interfaces.Repository;
-using Azure;
-using Domain.Enums;
-using Mapster;
+﻿using Domain.Enums;
+using FluentValidation;
+using Infrastructure.Data;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using PublicApi.Endpoints.Addons;
 
 namespace PublicApi.Endpoints.Users;
 
 public class List : BaseEndpoint
 {
-    public record ListItem(int Id, string Email, string FirstName, string LastName, UserRole UserRole);
+    public record ListRequest([FromQuery] int Page, [FromQuery] int PageSize);
+
+    public record ListItem(
+        int Id,
+        string Email,
+        string? PhoneNumber,
+        UserRole UserRole,
+        AccountStatus Status
+    );
 
     public record ListResponse(IEnumerable<ListItem> Users, int TotalCount);
 
-    public override RouteHandlerBuilder Configure(IEndpointRouteBuilder app)
+    public class ListRequestValidator : AbstractValidator<ListRequest>
     {
-        return app.MapGet(Tag.ToLower() + "/list", HandleAsync)
-            .RequireAuthorization()
-            //.RequireRoles(UserRole.Admin)
-            .WithTags(Tag);
+        public ListRequestValidator()
+        {
+            RuleFor(x => x.Page).InclusiveBetween(1, 100_000);
+            RuleFor(x => x.PageSize).InclusiveBetween(1, 100);
+        }
     }
 
-    private IResult HandleAsync([FromQuery] int Page, [FromQuery] int PageSize, IUserRepository repo)
+    public override RouteHandlerBuilder Configure(IEndpointRouteBuilder app) =>
+        app.MapGet(Tag.ToLower(), HandleAsync).RequireRoles(UserRole.Admin);
+
+    private async Task<Ok<ListResponse>> HandleAsync(
+        [AsParameters] ListRequest request,
+        PostgresDbContext db,
+        CancellationToken ct
+    )
     {
-        var patients = repo.GetAll();
-        if (!patients.Any())
-            return TypedResults.NotFound();
+        var query = db.Users.Where(a => a.Role.IsStaff());
+        var totalCount = await query.CountAsync(ct);
 
-        var response = new ListResponse(
-            patients
-                .OrderBy(p => p.Id)
-                .Skip((Page - 1) * PageSize)
-                .Take(PageSize)
-                .Select(p => p.Adapt<ListItem>()),
-            patients.Count()
-        );
+        var items = await query
+            .OrderBy(a => a.Id)
+            .Skip((request.Page - 1) * request.PageSize)
+            .Take(request.PageSize)
+            .Select(a => new ListItem(a.Id, a.Email ?? "", a.PhoneNumber, a.Role, a.Status))
+            .ToListAsync(ct);
 
-        return TypedResults.Ok(response);
+        return TypedResults.Ok(new ListResponse(items, totalCount));
     }
 }

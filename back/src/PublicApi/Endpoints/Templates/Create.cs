@@ -2,6 +2,7 @@
 using Domain.Entities.Visits;
 using FluentValidation;
 using Mapster;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using PublicApi.Endpoints.Addons;
 
@@ -22,18 +23,21 @@ public class Create : BaseEndpoint
 
     public override RouteHandlerBuilder Configure(IEndpointRouteBuilder app)
     {
-        return app.MapPost(Tag.ToLower() + "/create", HandleAsync)
+        return app.MapPost(Tag.ToLower(), HandleAsync)
             .RequireAuthorization()
             .RequireRoles(Domain.Enums.UserRole.Admin)
             .WithValidation<CreateRequest>()
             .WithTags(Tag);
     }
 
-    private async Task<IResult> HandleAsync([FromBody] CreateRequest request, IVisitTemplateRepository repo)
+    private async Task<Results<Created, ProblemHttpResult>> HandleAsync(
+        [FromBody] CreateRequest request,
+        IVisitTemplateRepository repo
+    )
     {
         if (!await repo.AddAsync(request.Adapt<VisitTemplate>()))
         {
-            return TypedResults.BadRequest(new ErrorResponse("Template with this name already exists."));
+            return Problems.BadRequest("Template with this name already exists.");
         }
 
         return TypedResults.Created();

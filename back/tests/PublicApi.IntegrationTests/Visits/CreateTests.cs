@@ -1,6 +1,9 @@
 ﻿using System.Net;
 using System.Net.Http.Json;
+using Domain.Entities.Users;
+using Domain.Enums;
 using Infrastructure.Identity;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using PublicApi.Endpoints.Visits;
@@ -9,6 +12,11 @@ namespace PublicApi.IntegrationTests.Visits;
 
 public class CreateTests : BaseIntegrationTest
 {
+    private const string MedicEmail = "medic@gmail.com";
+    private const string MedicPassword = "Medicmedic1";
+    private const string UserEmail = "user@gmail.com";
+    private const string UserPassword = "Useruser1";
+
     public CreateTests(WebFactory factory)
         : base(factory)
     {
@@ -16,31 +24,61 @@ public class CreateTests : BaseIntegrationTest
             (db, services) =>
             {
                 // Clear existing data
-                db.Database.ExecuteSql($"TRUNCATE TABLE \"Users\" RESTART IDENTITY CASCADE;");
-                db.Database.ExecuteSql($"TRUNCATE TABLE \"Patients\" RESTART IDENTITY CASCADE;");
+                db.Database.ExecuteSql($"TRUNCATE TABLE \"Accounts\" RESTART IDENTITY CASCADE;");
                 db.Database.ExecuteSql($"TRUNCATE TABLE \"Templates\" RESTART IDENTITY CASCADE;");
 
-                var hashProvider = services.GetRequiredService<HashProvider>();
-                // Seed necessary data for tests
-                db.Medics.Add(
-                    new()
-                    {
-                        Email = "medic@gmail.com",
-                        Password = hashProvider.Hash("medicmedic"),
-                        Specialty = "Cardiology",
-                    }
-                );
+                var userManager = services.GetRequiredService<UserManager<Account>>();
 
-                db.Users.Add(new() { Email = "user@gmail.com", Password = hashProvider.Hash("useruser") });
+                var medic = new Account
+                {
+                    UserName = MedicEmail,
+                    Email = MedicEmail,
+                    FirstName = "Medic",
+                    LastName = "Medic",
+                    EmailConfirmed = true,
+                    Status = AccountStatus.Active,
+                    Role = UserRole.Medic,
+                };
+
+                userManager.CreateAsync(medic, MedicPassword).GetAwaiter().GetResult();
+
+                db.Medics.Add(new Medic { AccountId = medic.Id, Specialty = "Cardiology" });
+
+                var user = new Account
+                {
+                    UserName = UserEmail,
+                    Email = UserEmail,
+                    FirstName = "User",
+                    LastName = "User",
+                    EmailConfirmed = true,
+                    Status = AccountStatus.Active,
+                    Role = UserRole.Assistant,
+                };
+
+                userManager.CreateAsync(user, UserPassword).GetAwaiter().GetResult();
+
+                var patientAccount = new Account
+                {
+                    UserName = "patient@gmail.com",
+                    Email = "patient@gmail.com",
+                    FirstName = "Test",
+                    LastName = "Patient",
+                    EmailConfirmed = true,
+                    Status = AccountStatus.Active,
+                    Role = UserRole.Patient,
+                };
+
+                userManager
+                    .CreateAsync(patientAccount, "Patient123")
+                    .GetAwaiter()
+                    .GetResult();
 
                 db.Patients.Add(
-                    new()
+                    new Patient
                     {
-                        FirstName = "Test",
-                        LastName = "Patient",
+                        AccountId = patientAccount.Id,
                         Birthday = DateOnly.FromDateTime(DateTime.Now.AddYears(-30)),
                         Gender = Domain.Enums.Gender.Male,
-                        Phone = "123456789",
                         BloodType = Domain.Enums.BloodType.ABmin,
                         Country = "Country",
                         StreetAddress = "StreetAddress",
@@ -72,7 +110,7 @@ public class CreateTests : BaseIntegrationTest
     {
         // Arrange
         var request = new Create.CreateRequest(1, 1, new() { ["1-0"] = "for title 2" });
-        await AuthenticateAsync("user@gmail.com", "useruser");
+        await AuthenticateAsync(UserEmail, UserPassword);
 
         // Act
         var response = await _client.PostAsJsonAsync("/visits/create", request);
@@ -86,7 +124,7 @@ public class CreateTests : BaseIntegrationTest
     {
         // Arrange
         var request = new Create.CreateRequest(1, 1, new() { ["1-100"] = "for title 1, it can't have data" });
-        await AuthenticateAsync("medic@gmail.com", "medicmedic");
+        await AuthenticateAsync(MedicEmail, MedicPassword);
 
         // Act
         var response = await _client.PostAsJsonAsync("/visits/create", request);
@@ -94,8 +132,8 @@ public class CreateTests : BaseIntegrationTest
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
 
-        var responseContent = await response.Content.ReadFromJsonAsync<Endpoints.Addons.ErrorResponse>();
-        Assert.Equal("Visit does not follow the template", responseContent!.Message);
+        var responseContent = await response.Content.ReadFromJsonAsync<Microsoft.AspNetCore.Mvc.ProblemDetails>();
+        Assert.Equal("Visit does not follow the template", responseContent!.Detail);
     }
 
     [Fact]
@@ -103,7 +141,7 @@ public class CreateTests : BaseIntegrationTest
     {
         // Arrange
         var request = new Create.CreateRequest(1, 1, new() { ["1-0"] = "for title 2, it can have data" });
-        await AuthenticateAsync("medic@gmail.com", "medicmedic");
+        await AuthenticateAsync(MedicEmail, MedicPassword);
 
         // Act
         var response = await _client.PostAsJsonAsync("/visits/create", request);

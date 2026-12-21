@@ -1,5 +1,6 @@
 ﻿using AppCore.Interfaces.Repository;
 using Mapster;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using PublicApi.Endpoints.Addons;
 
@@ -11,13 +12,13 @@ public class Get : BaseEndpoint
 
     public override RouteHandlerBuilder Configure(IEndpointRouteBuilder app)
     {
-        return app.MapGet(Tag.ToLower() + "/get/{id}", HandleAsync)
+        return app.MapGet(Tag.ToLower() + "/{id}", HandleAsync)
             .RequireAuthorization()
             .RequireRoles(Domain.Enums.UserRole.Medic, Domain.Enums.UserRole.Admin)
             .WithTags(Tag);
     }
 
-    private async Task<IResult> HandleAsync(
+    private async Task<Results<ProblemHttpResult, Ok<GetResponse>>> HandleAsync(
         [FromRoute] int id,
         IVisitTemplateRepository repo,
         CancellationToken ct = default
@@ -25,7 +26,7 @@ public class Get : BaseEndpoint
     {
         var template = await repo.GetByIdAsync(id, ct);
         if (template == null)
-            return TypedResults.NotFound();
+            return Problems.NotFound();
 
         return TypedResults.Ok(template.Adapt<GetResponse>());
     }

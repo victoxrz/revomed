@@ -1,11 +1,12 @@
-﻿using Konscious.Security.Cryptography;
-using Microsoft.Extensions.Configuration;
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using System.Text;
+using Konscious.Security.Cryptography;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Configuration;
 
 namespace Infrastructure.Identity;
 
-public class HashProvider(IConfiguration configuration)
+public class Argon2Hasher(IConfiguration configuration) : IPasswordHasher<Account>
 {
     /// <summary>
     /// Hashes the provided password using the Argon2id algorithm.
@@ -24,12 +25,11 @@ public class HashProvider(IConfiguration configuration)
             Iterations = settings.Iterations,
             DegreeOfParallelism = settings.DegreeOfParallelism,
             MemorySize = settings.MemorySize,
-            Salt = saltBytes
+            Salt = saltBytes,
         };
 
         return Convert.ToHexStringLower([.. saltBytes, .. argon.GetBytes(settings.HashSize)]);
     }
-
 
     /// <summary>
     /// Verifies the provided password against the hashed password.
@@ -49,7 +49,7 @@ public class HashProvider(IConfiguration configuration)
             Iterations = settings.Iterations,
             DegreeOfParallelism = settings.DegreeOfParallelism,
             MemorySize = settings.MemorySize,
-            Salt = Convert.FromHexString(hashedPassword[..(settings.SaltSize * 2)])
+            Salt = Convert.FromHexString(hashedPassword[..(settings.SaltSize * 2)]),
         };
 
         var left = Convert.FromHexString(hashedPassword[(settings.SaltSize * 2)..]);
@@ -57,4 +57,15 @@ public class HashProvider(IConfiguration configuration)
 
         return left.SequenceEqual(right);
     }
+
+    public string HashPassword(Account user, string password) => Hash(password);
+
+    public PasswordVerificationResult VerifyHashedPassword(
+        Account user,
+        string hashedPassword,
+        string providedPassword
+    ) =>
+        Verify(providedPassword, hashedPassword)
+            ? PasswordVerificationResult.Success
+            : PasswordVerificationResult.Failed;
 }

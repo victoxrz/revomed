@@ -4,7 +4,6 @@ using Domain.Entities.Visits;
 using Domain.Enums;
 using Mapster;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using PublicApi.Endpoints.Addons;
 
 namespace PublicApi.Endpoints.Visits;
@@ -45,6 +44,10 @@ public class GetByPatientId : BaseEndpoint
         return app.MapGet(Tag.ToLower() + "/get", HandleAsync)
             .RequireAuthorization()
             .RequireRoles(UserRole.Medic, UserRole.Patient)
+            .Produces<List<GetResponse>>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
             .WithTags(Tag);
     }
 
@@ -59,18 +62,19 @@ public class GetByPatientId : BaseEndpoint
     private async Task<IResult> HandleAsync(
         [FromQuery] int patientId,
         IVisitRepository visitRepo,
-        IUserRepository userRepo,
         ClaimsPrincipal claims
     )
     {
-        var (_, error) = await claims.AuthorizeSelfAccessAsync(patientId, [UserRole.Patient]);
+        var (_, error) = claims.AuthorizeSelfAccess(patientId, [UserRole.Patient]);
         if (error is not null)
             return error;
 
         var response = visitRepo.GetByPatientId(patientId);
         if (!response.Any())
-            return TypedResults.BadRequest();
+            return Problems.BadRequest("No visits found for this patient.");
 
-        return TypedResults.Ok(response.OrderByDescending(e => e.CreatedAt).ProjectToType<GetResponse>());
+        return TypedResults.Ok(
+            response.OrderByDescending(e => e.CreatedAt).ProjectToType<GetResponse>().ToList()
+        );
     }
 }

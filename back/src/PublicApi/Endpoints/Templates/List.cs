@@ -1,5 +1,6 @@
 ﻿using AppCore.Interfaces.Repository;
 using Mapster;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using PublicApi.Endpoints.Addons;
 
@@ -13,23 +14,27 @@ public class List : BaseEndpoint
 
     public override RouteHandlerBuilder Configure(IEndpointRouteBuilder app)
     {
-        return app.MapGet(Tag.ToLower() + "/list", HandleAsync)
+        return app.MapGet(Tag.ToLower(), HandleAsync)
             .RequireAuthorization()
             .RequireRoles(Domain.Enums.UserRole.Admin, Domain.Enums.UserRole.Medic)
             .WithTags(Tag);
     }
 
-    private IResult HandleAsync([FromQuery] int Page, [FromQuery] int PageSize, IVisitTemplateRepository repo)
+    private Results<Ok<ListResponse>, ProblemHttpResult> HandleAsync(
+        [FromQuery] int page,
+        [FromQuery] int pageSize,
+        IVisitTemplateRepository repo
+    )
     {
         var templates = repo.GetAll();
         if (!templates.Any())
-            return TypedResults.NotFound();
+            return Problems.NotFound();
 
         var response = new ListResponse(
             templates
                 .OrderBy(p => p.Id)
-                .Skip((Page - 1) * PageSize)
-                .Take(PageSize)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
                 .Select(p => p.Adapt<ListItem>()),
             templates.Count()
         );

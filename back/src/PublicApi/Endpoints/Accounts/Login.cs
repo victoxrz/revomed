@@ -1,10 +1,8 @@
-﻿using AppCore.Interfaces.Repository;
-using FluentValidation;
-using Infrastructure.Extensions;
+﻿using FluentValidation;
 using Infrastructure.Identity;
 using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.EntityFrameworkCore;
-using PublicApi.Authentication;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using PublicApi.Endpoints.Addons;
 
 namespace PublicApi.Endpoints.Accounts;
@@ -12,8 +10,6 @@ namespace PublicApi.Endpoints.Accounts;
 public class Login : BaseEndpoint
 {
     public record LoginRequest(string Email, string Password);
-
-    public record LoginResponse(int UserId, string Email, string UserRole);
 
     public class LoginRequestValidator : AbstractValidator<LoginRequest>
     {
@@ -24,30 +20,40 @@ public class Login : BaseEndpoint
         }
     }
 
-    public override RouteHandlerBuilder Configure(IEndpointRouteBuilder app)
-    {
-        return app.MapPost(Tag.ToLower() + "/login", HandleAsync)
-            .WithValidation<LoginRequest>()
-            .AllowAnonymous()
-            .WithTags(Tag);
-    }
+    public override RouteHandlerBuilder Configure(IEndpointRouteBuilder app) =>
+        app.MapPost(Tag.ToLower() + "/login", HandleAsync).WithValidation<LoginRequest>().AllowAnonymous();
 
-    private async Task<Results<UnauthorizedHttpResult, Ok<LoginResponse>>> HandleAsync(
-        LoginRequest request,
-        HttpContext httpContext,
-        HashProvider hashProvider,
-        IUserRepository repo
+    // Note: this is still succeptible to timing attacks, using rate limiting to mitigate it.
+    private async Task<Results<ProblemHttpResult, Ok>> HandleAsync(
+        [FromBody] LoginRequest request,
+        UserManager<Account> userManager,
+        SignInManager<Account> signInManager,
+        IPasswordHasher<Account> passwordHasher
     )
     {
-        var user = await repo.FindByEmail(request.Email).SingleOrDefaultAsync();
+        var account = await userManager.FindByEmailAsync(request.Email);
 
-        if (user == null || !hashProvider.Verify(request.Password, user.Password))
+        // Accounts that accepted their invitation through Google have no password hash.
+        // Passing them to PasswordSignInAsync would count the attempt as a lockout
+        // failure, and the resulting lockout also blocks Google sign-in.
+        if (account is null || !await userManager.HasPasswordAsync(account))
+            return Problems.Unauthorized("Invalid email or password.");
+
+        var result = await signInManager.PasswordSignInAsync(
+            account,
+            request.Password,
+            isPersistent: false,
+            lockoutOnFailure: true
+        );
+
+        if (result.RequiresTwoFactor)
         {
-            return TypedResults.Unauthorized();
+            // TODO: Implement two-factor authentication flow
+            // by redirecting to a separate endpoint
         }
 
-        await httpContext.SignInUserAsync(user);
-
-        return TypedResults.Ok(new LoginResponse(user.Id, user.Email, user.UserRole.ToString()));
+        return result.Succeeded
+            ? TypedResults.Ok()
+            : Problems.Unauthorized("Invalid email or password.");
     }
 }

@@ -92,3 +92,5 @@ DayPilot — commercial + free editions for advanced scheduling (resource timeli
 - **POST** `/users/signup`
 - **POST** `/users/login`
 - **POST** `/users/google-auth`
+
+Your account uses a different login provider. Sign in with the method you used to create your account.

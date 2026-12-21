@@ -2,6 +2,7 @@
 using Domain.Entities.Visits;
 using FluentValidation;
 using Mapster;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using PublicApi.Endpoints.Addons;
 
@@ -22,14 +23,14 @@ public class Update : BaseEndpoint
 
     public override RouteHandlerBuilder Configure(IEndpointRouteBuilder app)
     {
-        return app.MapPut(Tag.ToLower() + "/update/{id}", HandleAsync)
+        return app.MapPut(Tag.ToLower() + "/{id}", HandleAsync)
             .RequireAuthorization()
             .RequireRoles(Domain.Enums.UserRole.Admin)
             .WithValidation<UpdateRequest>()
             .WithTags(Tag);
     }
 
-    private async Task<IResult> HandleAsync(
+    private async Task<Results<Ok<UpdateRequest>, ProblemHttpResult>> HandleAsync(
         [FromBody] UpdateRequest request,
         [FromRoute] int id,
         IVisitTemplateRepository repo
@@ -40,7 +41,7 @@ public class Update : BaseEndpoint
 
         if (!await repo.UpdateAsync(entity))
         {
-            return TypedResults.BadRequest(new ErrorResponse("This template is in use."));
+            return Problems.BadRequest("This template is in use.");
         }
 
         return TypedResults.Ok(request);

@@ -3,6 +3,7 @@ using AppCore.Interfaces.Repository;
 using Domain.Entities.Visits;
 using FluentValidation;
 using Mapster;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PublicApi.Endpoints.Addons;
@@ -27,7 +28,7 @@ public class Create : BaseEndpoint
 
     public override RouteHandlerBuilder Configure(IEndpointRouteBuilder app)
     {
-        return app.MapPost(Tag.ToLower() + "/create", HandleAsync)
+        return app.MapPost(Tag.ToLower(), HandleAsync)
             .DisableAntiforgery()
             .RequireAuthorization()
             .RequireRoles(Domain.Enums.UserRole.Medic)
@@ -35,20 +36,19 @@ public class Create : BaseEndpoint
             .WithTags(Tag);
     }
 
-    public async Task<IResult> HandleAsync(
+    public async Task<Results<ProblemHttpResult, Created>> HandleAsync(
         [FromBody] CreateRequest request,
         ClaimsPrincipal claims,
-        IVisitRepository visitRepo,
-        IMedicRepository medicRepo
+        IVisitRepository visitRepo
     )
     {
         var email = claims.FindFirstValue(ClaimTypes.Email);
         if (string.IsNullOrEmpty(email))
-            return TypedResults.BadRequest(new ErrorResponse("Try to log in again"));
+            return Problems.BadRequest("Try to log in again");
 
         var medicId = claims.FindFirstValue(ClaimTypes.NameIdentifier);
         if (!int.TryParse(medicId, out var medicIdInt))
-            return TypedResults.BadRequest(new ErrorResponse("Try to log in again"));
+            return Problems.BadRequest("Try to log in again");
 
         var entity = request.Adapt<Visit>();
         entity.MedicId = medicIdInt;
@@ -56,7 +56,7 @@ public class Create : BaseEndpoint
         var response = await visitRepo.AddAsync(entity);
 
         if (!response.IsSuccessful)
-            return TypedResults.BadRequest(new ErrorResponse(response.Error));
+            return Problems.BadRequest(response.Error);
 
         return TypedResults.Created();
     }

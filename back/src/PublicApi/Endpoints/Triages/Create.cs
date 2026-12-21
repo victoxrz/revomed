@@ -1,6 +1,7 @@
 ﻿using AppCore.Interfaces.Repository;
 using FluentValidation;
 using Mapster;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using PublicApi.Endpoints.Addons;
 
@@ -34,16 +35,12 @@ public class Create : BaseEndpoint
         }
     }
 
-    public override RouteHandlerBuilder Configure(IEndpointRouteBuilder app)
-    {
-        return app.MapPost(Tag.ToLower() + "/create", HandleAsync)
-            .RequireAuthorization()
+    public override RouteHandlerBuilder Configure(IEndpointRouteBuilder app) =>
+        app.MapPost(Tag.ToLower(), HandleAsync)
             .RequireRoles(Domain.Enums.UserRole.Assistant, Domain.Enums.UserRole.Medic)
-            .WithValidation<CreateRequest>()
-            .WithTags(Tag);
-    }
+            .WithValidation<CreateRequest>();
 
-    private async Task<IResult> HandleAsync(
+    private async Task<Results<Created, ProblemHttpResult>> HandleAsync(
         [FromBody] CreateRequest request,
         [FromQuery] int patientId,
         ITriageRepository repo
@@ -55,7 +52,7 @@ public class Create : BaseEndpoint
         var response = await repo.AddAsync(triage);
 
         if (!response.IsSuccessful)
-            return TypedResults.BadRequest(new ErrorResponse(response.Error));
+            return Problems.BadRequest(response.Error);
 
         return TypedResults.Created();
     }

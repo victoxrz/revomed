@@ -1,11 +1,12 @@
 ﻿using System.Security.Claims;
 using AppCore.Interfaces.Repository;
-using Domain.Entities.Users;
 using Domain.Entities.Visits;
 using Domain.Enums;
+using Infrastructure.Data;
 using Infrastructure.Reports;
 using Mapster;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using PublicApi.Endpoints.Addons;
 using QuestPDF.Fluent;
 
@@ -24,6 +25,7 @@ public class MedicalReport : BaseEndpoint
         return app.MapGet(Tag.ToLower() + "/medical/{id}", HandleAsync)
             .RequireAuthorization()
             .RequireRoles(UserRole.Medic, UserRole.Patient)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
             .WithTags(Tag);
     }
 
@@ -31,23 +33,44 @@ public class MedicalReport : BaseEndpoint
         [FromRoute] int id,
         ClaimsPrincipal claims,
         IVisitRepository visitRepo,
-        IUserRepository userRepo
+        PostgresDbContext db,
+        CancellationToken ct
     )
     {
-        var (_, error) = await claims.AuthorizeSelfAccessAsync(id, [UserRole.Patient]);
+        var (_, error) = claims.AuthorizeSelfAccess(id, [UserRole.Patient]);
         if (error is not null)
             return error;
 
-        var patient = await userRepo.GetByIdAsync(id);
+        var patient = await db
+            .Patients.Where(p => p.AccountId == id)
+            .Join(
+                db.Users,
+                patient => patient.AccountId,
+                account => account.Id,
+                (patient, account) =>
+                    new MedicalReportDocument.PatientData(
+                        patient.FirstName,
+                        patient.LastName,
+                        patient.Idnp,
+                        patient.Gender,
+                        patient.Birthday,
+                        account.PhoneNumber ?? "",
+                        patient.StreetAddress,
+                        patient.Job,
+                        patient.InsurancePolicy
+                    )
+            )
+            .SingleOrDefaultAsync(ct);
+
         if (patient is null)
-            return TypedResults.BadRequest();
+            return Problems.BadRequest("Patient not found.");
 
         var visit = visitRepo.GetByPatientId(id);
         if (!visit.Any())
-            return TypedResults.BadRequest();
+            return Problems.BadRequest("No visits found for this patient.");
 
         var pdf = new MedicalReportDocument(
-            patient.Adapt<MedicalReportDocument.PatientData>(),
+            patient,
             visit.OrderByDescending(e => e.CreatedAt).ProjectToType<VisitReportDocument.VisitData>()
         ).GeneratePdf();
 

@@ -1,7 +1,8 @@
-﻿using AppCore.Interfaces.Repository;
-using Domain.Enums;
-using Mapster;
+﻿using Domain.Enums;
+using Infrastructure.Data;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using PublicApi.Endpoints.Addons;
 
 namespace PublicApi.Endpoints.Patients;
@@ -26,24 +27,42 @@ public class Get : BaseEndpoint
         bool? IsInsured
     );
 
-    public override RouteHandlerBuilder Configure(IEndpointRouteBuilder app)
-    {
-        return app.MapGet(Tag.ToLower() + "/get/{id}", HandleAsync)
-            .RequireAuthorization()
-            .RequireRoles(UserRole.Medic, UserRole.Assistant)
-            .WithTags(Tag);
-    }
+    public override RouteHandlerBuilder Configure(IEndpointRouteBuilder app) =>
+        app.MapGet(Tag.ToLower() + "/{id}", HandleAsync).RequireRoles(UserRole.Medic, UserRole.Assistant);
 
-    public async Task<IResult> HandleAsync(
+    public async Task<Results<ProblemHttpResult, Ok<GetResponse>>> HandleAsync(
         [FromRoute] int id,
-        IPatientRepository repo,
+        PostgresDbContext db,
         CancellationToken ct = default
     )
     {
-        var patient = await repo.GetByIdAsync(id, ct);
-        if (patient == null)
-            return TypedResults.BadRequest();
+        var response = await db
+            .Patients.Where(p => p.AccountId == id)
+            .Join(
+                db.Users,
+                patient => patient.AccountId,
+                account => account.Id,
+                (patient, account) =>
+                    new GetResponse(
+                        patient.AccountId,
+                        patient.LastName,
+                        patient.FirstName,
+                        account.Email ?? string.Empty,
+                        patient.Patronymic ?? string.Empty,
+                        patient.Birthday,
+                        patient.Gender,
+                        patient.Idnp,
+                        patient.Job,
+                        account.PhoneNumber ?? string.Empty,
+                        patient.StreetAddress,
+                        patient.Country,
+                        patient.BloodType,
+                        patient.InsurancePolicy,
+                        patient.IsInsured
+                    )
+            )
+            .SingleOrDefaultAsync(ct);
 
-        return TypedResults.Ok(patient.Adapt<GetResponse>());
+        return response is null ? Problems.NotFound() : TypedResults.Ok(response);
     }
 }

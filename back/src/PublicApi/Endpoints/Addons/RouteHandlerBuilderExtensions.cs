@@ -25,21 +25,27 @@ public static class RouteHandlerBuilderExtensions
         int argIndex = 0
     )
     {
-        return builder.AddEndpointFilter(
-            async (invocationContext, next) =>
-            {
-                var validator = invocationContext.HttpContext.RequestServices.GetRequiredService<
-                    IValidator<TRequest>
-                >();
-                var res = validator.ValidateAsync(invocationContext.GetArgument<TRequest>(argIndex));
-
-                if (!res.Result.IsValid)
+        return builder
+            .AddEndpointFilter(
+                async (invocationContext, next) =>
                 {
-                    return TypedResults.BadRequest(res.Result.ToDictionary());
-                }
+                    var validator =
+                        invocationContext.HttpContext.RequestServices.GetRequiredService<
+                            IValidator<TRequest>
+                        >();
+                    var res = await validator.ValidateAsync(
+                        invocationContext.GetArgument<TRequest>(argIndex),
+                        invocationContext.HttpContext.RequestAborted
+                    );
 
-                return await next(invocationContext);
-            }
-        );
+                    if (!res.IsValid)
+                    {
+                        return TypedResults.ValidationProblem(res.ToDictionary());
+                    }
+
+                    return await next(invocationContext);
+                }
+            )
+            .ProducesValidationProblem();
     }
 }

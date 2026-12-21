@@ -23,18 +23,19 @@ public class VisitReport : BaseEndpoint
         return app.MapGet(Tag.ToLower() + "/visits/{id}", HandleAsync)
             .RequireAuthorization()
             .RequireRoles(UserRole.Medic, UserRole.Patient)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
             .WithTags(Tag);
     }
 
     private async Task<IResult> HandleAsync([FromRoute] int id, IVisitRepository repo, ClaimsPrincipal claims)
     {
-        var (_, error) = await claims.AuthorizeSelfAccessAsync(id, [UserRole.Patient]);
+        var (_, error) = claims.AuthorizeSelfAccess(id, [UserRole.Patient]);
         if (error is not null)
             return error;
 
         var visit = repo.GetById(id);
         if (visit is null)
-            return TypedResults.BadRequest();
+            return Problems.BadRequest("Visit not found.");
 
         var pdf = new VisitReportDocument(
             visit.ProjectToType<VisitReportDocument.VisitData>().Single()

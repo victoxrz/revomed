@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using PublicApi.Endpoints.Accounts;
@@ -13,7 +14,7 @@ public class CookieAuthenticationTests(WebFactory factory) : BaseIntegrationTest
 {
     private readonly CookieAuthenticationOptions _cookieOptions = factory
         .Services.GetRequiredService<IOptionsMonitor<CookieAuthenticationOptions>>()
-        .Get(CookieAuthenticationDefaults.AuthenticationScheme);
+        .Get(IdentityConstants.ApplicationScheme);
 
     [Fact]
     public async Task NoCookie_ReturnsUnauthorized()
@@ -80,7 +81,7 @@ public class CookieAuthenticationTests(WebFactory factory) : BaseIntegrationTest
         };
 
         var principal = new ClaimsPrincipal(
-            new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme)
+            new ClaimsIdentity(claims, IdentityConstants.ApplicationScheme)
         );
 
         var properties = new AuthenticationProperties { IsPersistent = true };
@@ -88,7 +89,7 @@ public class CookieAuthenticationTests(WebFactory factory) : BaseIntegrationTest
         var ticket = new AuthenticationTicket(
             principal,
             properties,
-            CookieAuthenticationDefaults.AuthenticationScheme
+            IdentityConstants.ApplicationScheme
         );
 
         return _cookieOptions.TicketDataFormat.Protect(ticket);

@@ -1,7 +1,9 @@
-﻿using AppCore.Interfaces.Repository;
-using Domain.Entities.Users;
+﻿using Domain.Entities.Users;
+using Domain.Enums;
 using FluentValidation;
+using Infrastructure.Identity;
 using Mapster;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using PublicApi.Endpoints.Addons;
 
@@ -12,10 +14,11 @@ public class Create : BaseEndpoint
     public record CreateRequest(
         string FirstName,
         string LastName,
-        string Patronymic,
+        string? Patronymic,
+        string Email,
         DateOnly Birthday,
-        Domain.Enums.Gender Gender,
-        Domain.Enums.BloodType BloodType,
+        Gender Gender,
+        BloodType BloodType,
         string Idnp,
         string Job,
         string StreetAddress,
@@ -31,6 +34,7 @@ public class Create : BaseEndpoint
             RuleFor(x => x.FirstName).NotEmpty().MaximumLength(30);
             RuleFor(x => x.LastName).NotEmpty().MaximumLength(30);
             RuleFor(x => x.Patronymic).MaximumLength(30);
+            RuleFor(x => x.Email).NotEmpty().EmailAddress();
             RuleFor(x => x.Birthday).NotEmpty().GreaterThan(new DateOnly(1900, 1, 1));
             RuleFor(x => x.Gender).IsInEnum();
             RuleFor(x => x.BloodType).IsInEnum();
@@ -43,25 +47,32 @@ public class Create : BaseEndpoint
         }
     }
 
-    public override RouteHandlerBuilder Configure(IEndpointRouteBuilder app)
-    {
-        return app.MapPost(Tag.ToLower() + "/create", HandleAsync)
+    public override RouteHandlerBuilder Configure(IEndpointRouteBuilder app) =>
+        app.MapPost(Tag.ToLower(), HandleAsync)
             .WithValidation<CreateRequest>()
-            .RequireAuthorization()
-            .RequireRoles(Domain.Enums.UserRole.Medic, Domain.Enums.UserRole.Assistant)
-            .WithTags(Tag);
-    }
+            .RequireRoles(UserRole.Medic, UserRole.Assistant);
 
     // JsonStringEnumConverter only works with FromBody
     // https://github.com/dotnet/aspnetcore/issues/49398
-    private async Task<IResult> HandleAsync([FromBody] CreateRequest request, IPatientRepository repo)
+    private async Task<Results<Created, ProblemHttpResult>> HandleAsync(
+        [FromBody] CreateRequest request,
+        IAccountService accountService,
+        CancellationToken ct
+    )
     {
-        var response = await repo.AddAsync(request.Adapt<Patient>());
-
-        if (!response.IsSuccessful)
+        var account = new Account
         {
-            return TypedResults.BadRequest(new ErrorResponse(response.Error));
-        }
+            UserName = request.Email,
+            Email = request.Email,
+            PhoneNumber = request.Phone,
+            Status = AccountStatus.Pending,
+            Role = UserRole.Patient,
+            EmailConfirmed = false,
+        };
+
+        var result = await accountService.CreateWithProfileAsync(account, request.Adapt<Patient>(), ct);
+        if (!result.IsSuccessful)
+            return Problems.BadRequest(result.Error);
 
         return TypedResults.Created();
     }

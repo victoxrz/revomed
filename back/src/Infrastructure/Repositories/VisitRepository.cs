@@ -26,7 +26,7 @@ public class VisitRepository : BaseRepository<Visit>, IVisitRepository
             .Select(e => new
             {
                 Template = e,
-                PatientExists = _context.Patients.Any(p => p.Id == entity.PatientId),
+                PatientExists = _context.Patients.Any(p => p.AccountId == entity.PatientId),
             })
             .AsNoTracking()
             .SingleOrDefaultAsync();

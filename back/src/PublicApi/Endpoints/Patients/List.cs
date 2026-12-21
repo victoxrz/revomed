@@ -1,47 +1,45 @@
-﻿using AppCore.Interfaces.Repository;
-using Domain.Enums;
-using Mapster;
+﻿using Domain.Enums;
+using Infrastructure.Data;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using PublicApi.Endpoints.Addons;
 
 namespace PublicApi.Endpoints.Patients;
 
 public class List : BaseEndpoint
 {
-    public record ListItem(
-        int Id,
-        string FirstName,
-        string LastName,
-        DateOnly Birthday,
-        Gender Gender,
-        string Phone
-    );
+    public record ListItem(int Id, string FirstName, string LastName, DateOnly Birthday, Gender Gender);
 
     public record ListResponse(IEnumerable<ListItem> Patients, int TotalCount);
 
-    public override RouteHandlerBuilder Configure(IEndpointRouteBuilder app)
+    public override RouteHandlerBuilder Configure(IEndpointRouteBuilder app) =>
+        app.MapGet(Tag.ToLower(), HandleAsync).RequireRoles(UserRole.Medic, UserRole.Admin);
+
+    private async Task<Results<ProblemHttpResult, Ok<ListResponse>>> HandleAsync(
+        [FromQuery] int Page,
+        [FromQuery] int PageSize,
+        PostgresDbContext db,
+        CancellationToken ct
+    )
     {
-        return app.MapGet(Tag.ToLower() + "/list", HandleAsync)
-            .RequireAuthorization()
-            .RequireRoles(UserRole.Medic, UserRole.Admin)
-            .WithTags(Tag);
-    }
+        var patients = db.Patients.OrderBy(p => p.AccountId);
 
-    private IResult HandleAsync([FromQuery] int Page, [FromQuery] int PageSize, IPatientRepository repo)
-    {
-        var patients = repo.GetAll();
-        if (!patients.Any())
-            return TypedResults.NotFound();
+        var totalCount = await patients.CountAsync(ct);
+        if (totalCount == 0)
+            return Problems.NotFound();
 
-        var response = new ListResponse(
-            patients
-                .OrderBy(p => p.Id)
-                .Skip((Page - 1) * PageSize)
-                .Take(PageSize)
-                .Select(p => p.Adapt<ListItem>()),
-            patients.Count()
-        );
+        if (Page < 1)
+            Page = 1;
+        if (PageSize < 1)
+            PageSize = 20;
 
-        return TypedResults.Ok(response);
+        var items = await patients
+            .Skip((Page - 1) * PageSize)
+            .Take(PageSize)
+            .Select(p => new ListItem(p.AccountId, p.FirstName, p.LastName, p.Birthday, p.Gender))
+            .ToListAsync(ct);
+
+        return TypedResults.Ok(new ListResponse(items, totalCount));
     }
 }

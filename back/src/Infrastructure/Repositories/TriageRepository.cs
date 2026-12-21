@@ -13,7 +13,7 @@ public class TriageRepository : BaseRepository<Triage>, ITriageRepository
 
     public new async Task<MightFail<bool>> AddAsync(Triage triage)
     {
-        var exists = _context.Patients.Any(p => p.Id == triage.PatientId);
+        var exists = _context.Patients.Any(p => p.AccountId == triage.PatientId);
         if (!exists)
             return new(error: "Patient does not exist");
 

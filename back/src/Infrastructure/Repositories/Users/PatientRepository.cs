@@ -7,23 +7,17 @@ using Microsoft.Extensions.Logging;
 
 namespace Infrastructure.Repositories.Users
 {
-    public class PatientRepository : BaseRepository<Patient>, IPatientRepository
+    public class PatientRepository(PostgresDbContext context, IInsuranceProvider provider)
+        : BaseRepository<Patient>(context),
+            IPatientRepository
     {
-        private readonly IInsuranceProvider _insuranceProvider;
-
-        public PatientRepository(PostgresDbContext context, IInsuranceProvider provider)
-            : base(context)
-        {
-            _insuranceProvider = provider;
-        }
-
         public new async Task<MightFail<bool>> AddAsync(Patient entity)
         {
             var exists = _context.Patients.Any(e => e.Idnp == entity.Idnp);
             if (exists)
                 return new(error: "Patient with this IDNP already exists");
 
-            var isInsured = await _insuranceProvider.GetInsuranceStatusAsync(entity.InsurancePolicy);
+            var isInsured = await provider.GetInsuranceStatusAsync(entity.InsurancePolicy);
             entity.IsInsured = isInsured;
 
             await base.AddAsync(entity);
@@ -32,12 +26,12 @@ namespace Infrastructure.Repositories.Users
 
         public new async Task<MightFail<bool>> UpdateAsync(Patient entity)
         {
-            var exists = _context.Patients.Any(e => e.Idnp == entity.Idnp && e.Id != entity.Id);
+            var exists = _context.Patients.Any(e => e.Idnp == entity.Idnp && e.AccountId != entity.AccountId);
             if (exists)
                 return new(error: "Patient with this IDNP already exists");
 
             // TODO: short-circuit this maybe
-            var isInsured = await _insuranceProvider.GetInsuranceStatusAsync(entity.InsurancePolicy);
+            var isInsured = await provider.GetInsuranceStatusAsync(entity.InsurancePolicy);
             entity.IsInsured = isInsured;
 
             await base.UpdateAsync(entity);
