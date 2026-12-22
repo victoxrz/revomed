@@ -1,0 +1,27 @@
+{
+  "title": "Pacienți",
+  "directoryLabel": "Director de pacienți",
+  "records": "înregistrări",
+  "patientId": "ID #{{ id }}",
+  "columns": {
+    "patient": "Pacient",
+    "idnp": "IDNP (ultimele 4)",
+    "action": "Acțiune"
+  },
+  "actions": {
+    "retry": "Încearcă din nou",
+    "register": "Înregistrează pacient",
+    "openRecord": "Deschide fișa",
+    "openUnavailable": "Vizualizarea fișei pacientului nu este încă disponibilă."
+  },
+  "empty": {
+    "title": "Încă nu există pacienți",
+    "description": "Înregistrează un pacient pentru a începe directorul."
+  },
+  "pagination": {
+    "label": "Paginare",
+    "showing": "Afișate {{ start }}–{{ end }} din {{ total }} pacienți",
+    "previous": "Anterior",
+    "next": "Următor"
+  }
+}

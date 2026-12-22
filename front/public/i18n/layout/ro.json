@@ -1,0 +1,23 @@
+{
+  "nav": {
+    "label": "Navigare asistent",
+    "frontDesk": "Recepție",
+    "calendar": "Calendar și intervale",
+    "patients": "Pacienți",
+    "documents": "Documente",
+    "reminders": "Memento-uri"
+  },
+  "staff": {
+    "name": "Sofia Morales",
+    "role": "Asistent · Recepție",
+    "settings": "Setări cont"
+  },
+  "topbar": {
+    "toggleSidebar": "Comută bara laterală",
+    "searchLabel": "Caută pacienți sau programări",
+    "searchPlaceholder": "Nume, MRN sau programare..."
+  },
+  "actions": {
+    "registerPatient": "Înregistrează pacient"
+  }
+}

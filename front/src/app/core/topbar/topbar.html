@@ -1,33 +1,36 @@
-<header
-  class="sticky top-0 z-50 flex h-(--header-height) w-full flex-wrap items-center justify-between gap-4 border-b border-border bg-background px-4"
->
-  <div class="flex items-center gap-2">
-    <!-- Collapse Sidebar Button -->
-    <button hlmSidebarTrigger><span class="sr-only"></span></button>
-
+<ng-container *transloco="let t">
+  <header
+    class="sticky top-0 z-50 flex h-(--header-height) w-full flex-wrap items-center justify-between gap-4 border-b border-border bg-background px-4"
+  >
     <div class="flex items-center gap-2">
-      <ng-icon name="lucideHospital" size="1.2rem" />
-      <span class="font-medium">Revomed</span>
-    </div>
-  </div>
+      <!-- Collapse Sidebar Button -->
+      <button hlmSidebarTrigger type="button">
+        <span class="sr-only">{{ t('layout.topbar.toggleSidebar') }}</span>
+      </button>
 
-  <div class="flex flex-wrap items-center gap-2">
-    <!-- Search patients or bookings -->
-    <div hlmInputGroup class="w-full sm:w-80">
-      <div hlmInputGroupAddon align="inline-start">
-        <ng-icon name="lucideSearch" />
+      <div class="flex items-center gap-2">
+        <ng-icon name="lucideHospital" size="1.2rem" />
+        <span class="font-medium">Revomed</span>
       </div>
-      <input
-        hlmInputGroupInput
-        type="search"
-        aria-label="Search patients or bookings"
-        placeholder="Name, MRN, or booking..."
-      />
     </div>
 
-    <a hlmBtn routerLink="/patients/create" class="gap-1 text-sm px-4 py-2">
-      <ng-icon name="lucideUserPlus" />
-      <span>Register patient</span>
-    </a>
-  </div>
-</header>
+    <div class="flex flex-wrap items-center gap-2">
+      <!-- Search patients or bookings -->
+      <div hlmInputGroup class="w-full sm:w-80">
+        <div hlmInputGroupAddon align="inline-start">
+          <ng-icon name="lucideSearch" />
+        </div>
+        <input
+          hlmInputGroupInput
+          type="search"
+          [attr.aria-label]="t('layout.topbar.searchLabel')"
+          [placeholder]="t('layout.topbar.searchPlaceholder')"
+        />
+      </div>
+
+      @if (actionTemplate(); as action) {
+        <ng-container [ngTemplateOutlet]="action" />
+      }
+    </div>
+  </header>
+</ng-container>

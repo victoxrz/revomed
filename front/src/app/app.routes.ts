@@ -6,11 +6,20 @@ export const routes: Routes = [
     path: 'accept-invite',
     loadComponent: () => import('./features/accounts/accept-invite/accept-invite'),
   },
-  { path: 'patients', loadChildren: () => import('./features/patients/patients.routes') },
   {
     path: '',
-    pathMatch: 'full',
-    loadComponent: () => import('./features/dashboard/dashboard'),
+    loadComponent: () => import('./core/layout/layout'),
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        loadComponent: () => import('./features/dashboard/dashboard'),
+      },
+    ],
+  },
+  {
+    path: 'patients',
+    loadChildren: () => import('./features/patients/patients.routes'),
   },
   { path: '**', redirectTo: '' },
 ];

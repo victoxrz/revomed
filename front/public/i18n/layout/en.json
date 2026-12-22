@@ -1,0 +1,23 @@
+{
+  "nav": {
+    "label": "Assistant navigation",
+    "frontDesk": "Front desk",
+    "calendar": "Calendar & slots",
+    "patients": "Patients",
+    "documents": "Documents",
+    "reminders": "Reminders"
+  },
+  "staff": {
+    "name": "Sofia Morales",
+    "role": "Assistant · Front desk",
+    "settings": "Account settings"
+  },
+  "topbar": {
+    "toggleSidebar": "Toggle sidebar",
+    "searchLabel": "Search patients or bookings",
+    "searchPlaceholder": "Name, MRN, or booking..."
+  },
+  "actions": {
+    "registerPatient": "Register patient"
+  }
+}

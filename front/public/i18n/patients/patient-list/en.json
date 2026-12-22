@@ -1,0 +1,27 @@
+{
+  "title": "Patients",
+  "directoryLabel": "Patient directory",
+  "records": "records",
+  "patientId": "ID #{{ id }}",
+  "columns": {
+    "patient": "Patient",
+    "idnp": "IDNP (last 4)",
+    "action": "Action"
+  },
+  "actions": {
+    "retry": "Try again",
+    "register": "Register patient",
+    "openRecord": "Open record",
+    "openUnavailable": "Patient record view is not available yet."
+  },
+  "empty": {
+    "title": "No patients yet",
+    "description": "Register a patient to start building the directory."
+  },
+  "pagination": {
+    "label": "Pagination",
+    "previous": "Previous",
+    "next": "Next",
+    "pages": "pages"
+  }
+}

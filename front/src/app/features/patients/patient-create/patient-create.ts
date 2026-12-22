@@ -1,16 +1,17 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideArrowLeft, lucideHospital } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { PatientCreateForm } from './patient-create-form/patient-create-form';
 import { PatientsService, PatientsCreateRequest } from '@api';
 import { parseApiError } from '@shared/api-error';
+import { Location } from '@angular/common';
 
 @Component({
   selector: 'revomed-patient-create',
-  imports: [RouterLink, NgIcon, HlmButtonImports, PatientCreateForm],
+  imports: [NgIcon, HlmButtonImports, PatientCreateForm],
   providers: [provideIcons({ lucideArrowLeft, lucideHospital })],
   host: { class: 'block w-full' },
   templateUrl: './patient-create.html',
@@ -18,6 +19,7 @@ import { parseApiError } from '@shared/api-error';
 export default class PatientCreate {
   private readonly http = inject(PatientsService);
   private readonly router = inject(Router);
+  private readonly location = inject(Location);
 
   protected readonly submitting = signal(false);
   protected readonly error = signal<string | null>(null);
@@ -43,5 +45,15 @@ export default class PatientCreate {
           // this.fieldErrors.set(parsed.fieldErrors);
         },
       });
+  }
+  protected goBack() {
+    // Angular numbers each navigation. Above 1 means we got here from inside the app.
+    const { navigationId } = (this.location.getState() ?? {}) as { navigationId?: number };
+
+    if ((navigationId ?? 0) > 1) {
+      this.location.back();
+    } else {
+      this.router.navigateByUrl('/');
+    }
   }
 }

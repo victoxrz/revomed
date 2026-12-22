@@ -1,464 +1,354 @@
-<div class="[--header-height:--spacing(14)]">
-  <div hlmSidebarWrapper class="flex flex-col">
-    <revomed-topbar />
-
-    <div class="flex flex-1">
-      <hlm-sidebar
-        class="top-(--header-height) h-[calc(100svh-var(--header-height))]!"
-        [sidebarContainerClass]="'top-(--header-height) h-[calc(100svh-var(--header-height))]!'"
-      >
-        <div hlmSidebarContent>
-          <nav hlmSidebarGroup aria-label="Assistant navigation">
-            <div hlmSidebarGroupContent>
-              <ul hlmSidebarMenu class="gap-y-0.25">
-                <li hlmSidebarMenuItem>
-                  <a
-                    hlmSidebarMenuButton
-                    class="relative overflow-visible before:absolute before:inset-x-0 before:-inset-y-px"
-                    href="#"
-                    [isActive]="true"
-                    aria-current="page"
-                  >
-                    <ng-icon name="lucideLayoutDashboard" />
-                    <span>Front desk</span>
-                  </a>
-                </li>
-                <li hlmSidebarMenuItem>
-                  <a
-                    hlmSidebarMenuButton
-                    href="#"
-                    class="relative overflow-visible before:absolute before:inset-x-0 before:-inset-y-px"
-                  >
-                    <ng-icon name="lucideCalendarDays" />
-                    <span>Calendar &amp; slots</span>
-                  </a>
-                </li>
-                <li hlmSidebarMenuItem>
-                  <a
-                    hlmSidebarMenuButton
-                    href="#"
-                    class="relative overflow-visible before:absolute before:inset-x-0 before:-inset-y-px"
-                  >
-                    <ng-icon name="lucideUsers" />
-                    <span>Patients</span>
-                  </a>
-                </li>
-                <li hlmSidebarMenuItem>
-                  <a
-                    hlmSidebarMenuButton
-                    href="#"
-                    class="relative overflow-visible before:absolute before:inset-x-0 before:-inset-y-px"
-                  >
-                    <ng-icon name="lucideFolderSymlink" />
-                    <span>Documents</span>
-                  </a>
-                </li>
-                <li hlmSidebarMenuItem>
-                  <a
-                    hlmSidebarMenuButton
-                    href="#"
-                    class="relative overflow-visible before:absolute before:inset-x-0 before:-inset-y-px"
-                  >
-                    <ng-icon name="lucideBell" />
-                    <span>Reminders</span>
-                  </a>
-                </li>
-              </ul>
-            </div>
-          </nav>
-        </div>
-
-        <!-- Staff Identity Footer -->
-        <div hlmSidebarFooter class="border-t border-border p-4">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex flex-col">
-              <span class="text-xs">Sofia Morales</span>
-              <span class="text-xs">Assistant · Front desk</span>
-            </div>
-            <button
-              hlmBtn
-              variant="ghost"
-              size="icon-lg"
-              type="button"
-              aria-label="Account settings"
-            >
-              <ng-icon name="lucideSettings" />
-            </button>
-          </div>
-        </div>
-      </hlm-sidebar>
-
-      <!-- Main Workspace -->
-      <main hlmSidebarInset class="min-w-0">
-        <!-- Border-Separated KPI Strip (No Cards) -->
-        <section
-          aria-label="Shift summary"
-          class="grid grid-cols-2 divide-y divide-border border-b border-border lg:grid-cols-4 lg:divide-x lg:divide-y-0"
-        >
-          <div class="flex flex-col gap-1 px-6 py-4">
-            <span class="text-xs">Scheduled today</span>
-            <span class="text-2xl">24</span>
-            <span class="text-xs">5 slots left before 12:00</span>
-          </div>
-
-          <div class="flex flex-col gap-1 px-6 py-4">
-            <span class="text-xs">Checked in</span>
-            <span class="text-2xl">9</span>
-            <span class="text-xs">3 awaiting triage vitals</span>
-          </div>
-
-          <div class="flex flex-col gap-1 px-6 py-4">
-            <span class="text-xs">Guest bookings</span>
-            <span class="text-2xl">4</span>
-            <span class="text-xs">Confirm email code at check-in</span>
-          </div>
-
-          <div class="flex flex-col gap-1 px-6 py-4">
-            <span class="text-xs">Vitals requests</span>
-            <span class="text-2xl">2</span>
-            <span class="text-xs">Requested by clinicians</span>
-          </div>
-        </section>
-
-        <!-- Main Two-Column Operational Split -->
-        <div
-          class="grid flex-1 grid-cols-1 divide-y divide-border lg:grid-cols-12 lg:divide-x lg:divide-y-0"
-        >
-          <!-- Left 8 Columns: Today's Queue -->
-          <section aria-label="Today's appointment queue" class="flex flex-col lg:col-span-8">
-            <div
-              class="flex flex-wrap items-center justify-between gap-2 border-b border-border px-6 py-4"
-            >
-              <h2 class="text-base">Today&#39;s queue</h2>
-              <div hlmTabs tab="all">
-                <div hlmTabsList variant="line" class="h-auto gap-1 p-0" aria-label="Queue filter">
-                  <button
-                    hlmTabsTrigger="all"
-                    type="button"
-                    class="h-auto flex-none rounded-sm px-2 py-1 text-xs after:hidden hover:bg-muted data-active:bg-primary"
-                  >
-                    <span>All (24)</span>
-                  </button>
-                  <button
-                    hlmTabsTrigger="triage"
-                    type="button"
-                    class="h-auto flex-none rounded-sm px-2 py-1 text-xs after:hidden hover:bg-muted data-active:bg-primary"
-                  >
-                    <span>Triage pending (3)</span>
-                  </button>
-                  <button
-                    hlmTabsTrigger="guest"
-                    type="button"
-                    class="h-auto flex-none rounded-sm px-2 py-1 text-xs after:hidden hover:bg-muted data-active:bg-primary"
-                  >
-                    <span>Guest (4)</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Appointment table -->
-            <div hlmTableContainer class="w-full bg-background">
-              <table hlmTable class="border-collapse text-left">
-                <thead hlmTHead>
-                  <tr hlmTr class="border-b border-border hover:bg-transparent">
-                    <th hlmTh scope="col" aria-sort="ascending" class="h-auto px-6 py-2 text-xs">
-                      Slot
-                    </th>
-                    <th hlmTh scope="col" aria-sort="none" class="h-auto px-4 py-2 text-xs">
-                      Patient &amp; MRN
-                    </th>
-                    <th hlmTh scope="col" aria-sort="none" class="h-auto px-4 py-2 text-xs">
-                      Clinician
-                    </th>
-                    <th hlmTh scope="col" aria-sort="none" class="h-auto px-4 py-2 text-xs">
-                      Status
-                    </th>
-                    <th hlmTh scope="col" class="h-auto px-6 py-2 text-right text-xs">Action</th>
-                  </tr>
-                </thead>
-                <tbody hlmTBody class="divide-y divide-border">
-                  <tr hlmTr class="bg-muted transition-colors hover:bg-muted">
-                    <td hlmTd class="px-6 py-4 text-sm">09:30</td>
-                    <td hlmTd class="px-4 py-4">
-                      <div class="flex flex-col">
-                        <span class="text-sm">Elena Rostova</span>
-                        <span class="text-xs">MRN-048291</span>
-                      </div>
-                    </td>
-                    <td hlmTd class="px-4 py-4 text-sm">Dr. Aris Thorne</td>
-                    <td hlmTd class="px-2 py-4">
-                      <span hlmBadge variant="warning" role="status" class="rounded-sm text-xs"
-                        >Triage pending</span
-                      >
-                    </td>
-                    <td hlmTd class="px-6 py-4 text-right">
-                      <button hlmBtn variant="outline" size="xs" type="button" class="text-xs">
-                        Record vitals
-                      </button>
-                    </td>
-                  </tr>
-
-                  <tr hlmTr>
-                    <td hlmTd class="px-6 py-4 text-sm">09:45</td>
-                    <td hlmTd class="px-4 py-4">
-                      <div class="flex flex-col">
-                        <span class="text-sm">Marcus Vance</span>
-                        <span class="text-xs">MRN-039104</span>
-                      </div>
-                    </td>
-                    <td hlmTd class="px-4 py-4 text-sm">Dr. Mei Lin</td>
-                    <td hlmTd class="px-4 py-4">
-                      <span hlmBadge variant="success" role="status" class="rounded-sm text-xs"
-                        >Checked in</span
-                      >
-                    </td>
-                    <td hlmTd class="px-6 py-4 text-right">
-                      <button hlmBtn variant="ghost" size="xs" type="button" class="text-xs">
-                        Send invite
-                      </button>
-                    </td>
-                  </tr>
-
-                  <tr hlmTr>
-                    <td hlmTd class="px-6 py-4 text-sm">10:00</td>
-                    <td hlmTd class="px-4 py-4">
-                      <div class="flex flex-col">
-                        <span class="text-sm">Nadia Okafor</span>
-                        <span class="text-xs">Guest booking · Unlinked</span>
-                      </div>
-                    </td>
-                    <td hlmTd class="px-4 py-4 text-sm">Dr. Aris Thorne</td>
-                    <td hlmTd class="px-4 py-4">
-                      <span
-                        hlmBadge
-                        variant="outline"
-                        role="status"
-                        class="rounded-sm bg-muted text-xs"
-                        >Scheduled</span
-                      >
-                    </td>
-                    <td hlmTd class="px-6 py-4 text-right">
-                      <button hlmBtn size="xs" type="button" class="text-xs">
-                        Verify code &amp; link
-                      </button>
-                    </td>
-                  </tr>
-
-                  <tr hlmTr>
-                    <td hlmTd class="px-6 py-4 text-sm">10:15</td>
-                    <td hlmTd class="px-4 py-4">
-                      <div class="flex flex-col">
-                        <span class="text-sm">David Alverez</span>
-                        <span class="text-xs">MRN-027815</span>
-                      </div>
-                    </td>
-                    <td hlmTd class="px-4 py-4 text-sm">Dr. Mei Lin</td>
-                    <td hlmTd class="px-4 py-4">
-                      <span
-                        hlmBadge
-                        variant="outline"
-                        role="status"
-                        class="rounded-sm bg-muted text-xs"
-                        >Scheduled</span
-                      >
-                    </td>
-                    <td hlmTd class="px-6 py-4 text-right">
-                      <button hlmBtn variant="outline" size="xs" type="button" class="text-xs">
-                        Check in patient
-                      </button>
-                    </td>
-                  </tr>
-
-                  <tr hlmTr>
-                    <td hlmTd class="px-6 py-4 text-sm">08:45</td>
-                    <td hlmTd class="px-4 py-4">
-                      <div class="flex flex-col">
-                        <span class="text-sm">Hannah Lindqvist</span>
-                        <span class="text-xs">MRN-019442</span>
-                      </div>
-                    </td>
-                    <td hlmTd class="px-4 py-4 text-sm">Dr. Aris Thorne</td>
-                    <td hlmTd class="px-4 py-4">
-                      <span hlmBadge variant="destructive" role="status" class="rounded-sm text-xs"
-                        >No-show</span
-                      >
-                    </td>
-                    <td hlmTd class="px-6 py-4 text-right">
-                      <button hlmBtn variant="ghost" size="xs" type="button" class="text-xs">
-                        Reschedule
-                      </button>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </section>
-
-          <!-- Right 4 Columns: Triage Vitals & Front-Office Actions -->
-          <aside
-            aria-label="Quick triage and tasks"
-            class="flex flex-col divide-y divide-border lg:col-span-4"
-          >
-            <!-- Zone 1: Quick Triage Vitals Capture -->
-            <section class="flex flex-col gap-4 p-6">
-              <div class="flex items-start justify-between gap-2">
-                <div class="flex flex-col gap-1">
-                  <h2 class="text-base">Triage vitals</h2>
-                  <p class="text-xs">Elena Rostova · MRN-048291</p>
-                  <span class="text-xs">Requested by Dr. Aris Thorne</span>
-                </div>
-                <span class="text-xs">09:30</span>
-              </div>
-
-              <div class="grid grid-cols-2 gap-2">
-                <div hlmField class="gap-1">
-                  <label hlmFieldLabel for="temperature" class="text-xs">Temperature (°C)</label>
-                  <input
-                    hlmInput
-                    id="temperature"
-                    type="number"
-                    step="0.1"
-                    inputmode="decimal"
-                    placeholder="36.8"
-                    class="text-sm"
-                  />
-                </div>
-
-                <div hlmField class="gap-1">
-                  <label hlmFieldLabel for="heart-rate" class="text-xs">Heart rate (bpm)</label>
-                  <input
-                    hlmInput
-                    id="heart-rate"
-                    type="number"
-                    step="1"
-                    inputmode="numeric"
-                    placeholder="72"
-                    class="text-sm"
-                  />
-                </div>
-
-                <div hlmField class="gap-1">
-                  <label hlmFieldLabel for="systolic-bp" class="text-xs">Systolic BP (mmHg)</label>
-                  <input
-                    hlmInput
-                    id="systolic-bp"
-                    type="number"
-                    step="1"
-                    inputmode="numeric"
-                    placeholder="120"
-                    class="text-sm"
-                  />
-                </div>
-
-                <div hlmField class="gap-1">
-                  <label hlmFieldLabel for="diastolic-bp" class="text-xs"
-                    >Diastolic BP (mmHg)</label
-                  >
-                  <input
-                    hlmInput
-                    id="diastolic-bp"
-                    type="number"
-                    step="1"
-                    inputmode="numeric"
-                    placeholder="80"
-                    class="text-sm"
-                  />
-                </div>
-
-                <div hlmField class="gap-1">
-                  <label hlmFieldLabel for="respiratory-rate" class="text-xs"
-                    >Resp. rate (/min)</label
-                  >
-                  <input
-                    hlmInput
-                    id="respiratory-rate"
-                    type="number"
-                    step="1"
-                    inputmode="numeric"
-                    placeholder="16"
-                    class="text-sm"
-                  />
-                </div>
-
-                <div hlmField class="gap-1">
-                  <label hlmFieldLabel for="weight" class="text-xs">Weight (kg)</label>
-                  <input
-                    hlmInput
-                    id="weight"
-                    type="number"
-                    step="0.1"
-                    inputmode="decimal"
-                    placeholder="68.5"
-                    class="text-sm"
-                  />
-                </div>
-
-                <div hlmField class="gap-1">
-                  <label hlmFieldLabel for="height" class="text-xs">Height (cm)</label>
-                  <input
-                    hlmInput
-                    id="height"
-                    type="number"
-                    step="1"
-                    inputmode="numeric"
-                    placeholder="170"
-                    class="text-sm"
-                  />
-                </div>
-
-                <div hlmField class="gap-1">
-                  <label hlmFieldLabel for="waist" class="text-xs">Waist circ. (cm)</label>
-                  <input
-                    hlmInput
-                    id="waist"
-                    type="number"
-                    step="0.1"
-                    inputmode="decimal"
-                    placeholder="78.0"
-                    class="text-sm"
-                  />
-                </div>
-              </div>
-
-              <div class="flex items-center justify-end gap-2">
-                <button hlmBtn size="lg" type="button" class="w-full px-4 py-2 text-sm">
-                  Save triage vitals
-                </button>
-              </div>
-            </section>
-
-            <!-- Zone 2: Clinician Readiness & Next Open Slots -->
-            <section class="flex flex-col gap-4 p-6">
-              <div class="flex items-center justify-between">
-                <h2 class="text-base">Clinician readiness</h2>
-                <a hlmBtn variant="link" href="#" class="h-auto p-0 text-xs">Full calendar</a>
-              </div>
-
-              <ul class="divide-y divide-border border-y border-border">
-                <li class="flex items-center justify-between gap-2 py-2">
-                  <div class="flex flex-col">
-                    <span class="text-sm">Dr. Aris Thorne · Room 2</span>
-                    <span class="text-xs">Available · Next open slot 10:30</span>
-                  </div>
-                  <button hlmBtn variant="outline" size="xs" type="button" class="shrink-0 text-xs">
-                    Book slot
-                  </button>
-                </li>
-                <li class="flex items-center justify-between gap-2 py-2">
-                  <div class="flex flex-col">
-                    <span class="text-sm">Dr. Mei Lin · Room 4</span>
-                    <span class="text-xs">In visit · Next open slot 11:15</span>
-                  </div>
-                  <button hlmBtn variant="ghost" size="xs" type="button" class="shrink-0 text-xs">
-                    Book slot
-                  </button>
-                </li>
-              </ul>
-            </section>
-          </aside>
-        </div>
-      </main>
-    </div>
+<ng-container *transloco="let t">
+  <ng-template revomedTopbarAction>
+    <a hlmBtn routerLink="/patients/create">
+      <ng-icon name="lucideUserPlus" />
+      {{ t('layout.actions.registerPatient') }}
+    </a>
+  </ng-template>
+</ng-container>
+<!-- Border-Separated KPI Strip (No Cards) -->
+<section
+  aria-label="Shift summary"
+  class="grid grid-cols-2 divide-y divide-border border-b border-border lg:grid-cols-4 lg:divide-x lg:divide-y-0"
+>
+  <div class="flex flex-col gap-1 px-6 py-4">
+    <span class="text-xs">Scheduled today</span>
+    <span class="text-2xl">24</span>
+    <span class="text-xs">5 slots left before 12:00</span>
   </div>
+
+  <div class="flex flex-col gap-1 px-6 py-4">
+    <span class="text-xs">Checked in</span>
+    <span class="text-2xl">9</span>
+    <span class="text-xs">3 awaiting triage vitals</span>
+  </div>
+
+  <div class="flex flex-col gap-1 px-6 py-4">
+    <span class="text-xs">Guest bookings</span>
+    <span class="text-2xl">4</span>
+    <span class="text-xs">Confirm email code at check-in</span>
+  </div>
+
+  <div class="flex flex-col gap-1 px-6 py-4">
+    <span class="text-xs">Vitals requests</span>
+    <span class="text-2xl">2</span>
+    <span class="text-xs">Requested by clinicians</span>
+  </div>
+</section>
+
+<!-- Main Two-Column Operational Split -->
+<div
+  class="grid flex-1 grid-cols-1 divide-y divide-border lg:grid-cols-12 lg:divide-x lg:divide-y-0"
+>
+  <!-- Left 8 Columns: Today's Queue -->
+  <section aria-label="Today's appointment queue" class="flex flex-col lg:col-span-8">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border px-6 py-4">
+      <h2 class="text-base">Today&#39;s queue</h2>
+      <div hlmTabs tab="all">
+        <div hlmTabsList variant="line" class="h-auto gap-1 p-0" aria-label="Queue filter">
+          <button
+            hlmTabsTrigger="all"
+            type="button"
+            class="h-auto flex-none rounded-sm px-2 py-1 text-xs after:hidden hover:bg-muted data-active:bg-primary"
+          >
+            <span>All (24)</span>
+          </button>
+          <button
+            hlmTabsTrigger="triage"
+            type="button"
+            class="h-auto flex-none rounded-sm px-2 py-1 text-xs after:hidden hover:bg-muted data-active:bg-primary"
+          >
+            <span>Triage pending (3)</span>
+          </button>
+          <button
+            hlmTabsTrigger="guest"
+            type="button"
+            class="h-auto flex-none rounded-sm px-2 py-1 text-xs after:hidden hover:bg-muted data-active:bg-primary"
+          >
+            <span>Guest (4)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Appointment table -->
+    <div hlmTableContainer class="w-full bg-background">
+      <table hlmTable class="border-collapse text-left">
+        <thead hlmTHead>
+          <tr hlmTr class="border-b border-border hover:bg-transparent">
+            <th hlmTh scope="col" aria-sort="ascending" class="h-auto px-6 py-2 text-xs">Slot</th>
+            <th hlmTh scope="col" aria-sort="none" class="h-auto px-4 py-2 text-xs">
+              Patient &amp; MRN
+            </th>
+            <th hlmTh scope="col" aria-sort="none" class="h-auto px-4 py-2 text-xs">Clinician</th>
+            <th hlmTh scope="col" aria-sort="none" class="h-auto px-4 py-2 text-xs">Status</th>
+            <th hlmTh scope="col" class="h-auto px-6 py-2 text-right text-xs">Action</th>
+          </tr>
+        </thead>
+        <tbody hlmTBody class="divide-y divide-border">
+          <tr hlmTr class="bg-muted transition-colors hover:bg-muted">
+            <td hlmTd class="px-6 py-4 text-sm">09:30</td>
+            <td hlmTd class="px-4 py-4">
+              <div class="flex flex-col">
+                <span class="text-sm">Elena Rostova</span>
+                <span class="text-xs">MRN-048291</span>
+              </div>
+            </td>
+            <td hlmTd class="px-4 py-4 text-sm">Dr. Aris Thorne</td>
+            <td hlmTd class="px-2 py-4">
+              <span hlmBadge variant="warning" role="status" class="rounded-sm text-xs"
+                >Triage pending</span
+              >
+            </td>
+            <td hlmTd class="px-6 py-4 text-right">
+              <button hlmBtn variant="outline" size="xs" type="button" class="text-xs">
+                Record vitals
+              </button>
+            </td>
+          </tr>
+
+          <tr hlmTr>
+            <td hlmTd class="px-6 py-4 text-sm">09:45</td>
+            <td hlmTd class="px-4 py-4">
+              <div class="flex flex-col">
+                <span class="text-sm">Marcus Vance</span>
+                <span class="text-xs">MRN-039104</span>
+              </div>
+            </td>
+            <td hlmTd class="px-4 py-4 text-sm">Dr. Mei Lin</td>
+            <td hlmTd class="px-4 py-4">
+              <span hlmBadge variant="success" role="status" class="rounded-sm text-xs"
+                >Checked in</span
+              >
+            </td>
+            <td hlmTd class="px-6 py-4 text-right">
+              <button hlmBtn variant="ghost" size="xs" type="button" class="text-xs">
+                Send invite
+              </button>
+            </td>
+          </tr>
+
+          <tr hlmTr>
+            <td hlmTd class="px-6 py-4 text-sm">10:00</td>
+            <td hlmTd class="px-4 py-4">
+              <div class="flex flex-col">
+                <span class="text-sm">Nadia Okafor</span>
+                <span class="text-xs">Guest booking · Unlinked</span>
+              </div>
+            </td>
+            <td hlmTd class="px-4 py-4 text-sm">Dr. Aris Thorne</td>
+            <td hlmTd class="px-4 py-4">
+              <span hlmBadge variant="outline" role="status" class="rounded-sm bg-muted text-xs"
+                >Scheduled</span
+              >
+            </td>
+            <td hlmTd class="px-6 py-4 text-right">
+              <button hlmBtn size="xs" type="button" class="text-xs">Verify code &amp; link</button>
+            </td>
+          </tr>
+
+          <tr hlmTr>
+            <td hlmTd class="px-6 py-4 text-sm">10:15</td>
+            <td hlmTd class="px-4 py-4">
+              <div class="flex flex-col">
+                <span class="text-sm">David Alverez</span>
+                <span class="text-xs">MRN-027815</span>
+              </div>
+            </td>
+            <td hlmTd class="px-4 py-4 text-sm">Dr. Mei Lin</td>
+            <td hlmTd class="px-4 py-4">
+              <span hlmBadge variant="outline" role="status" class="rounded-sm bg-muted text-xs"
+                >Scheduled</span
+              >
+            </td>
+            <td hlmTd class="px-6 py-4 text-right">
+              <button hlmBtn variant="outline" size="xs" type="button" class="text-xs">
+                Check in patient
+              </button>
+            </td>
+          </tr>
+
+          <tr hlmTr>
+            <td hlmTd class="px-6 py-4 text-sm">08:45</td>
+            <td hlmTd class="px-4 py-4">
+              <div class="flex flex-col">
+                <span class="text-sm">Hannah Lindqvist</span>
+                <span class="text-xs">MRN-019442</span>
+              </div>
+            </td>
+            <td hlmTd class="px-4 py-4 text-sm">Dr. Aris Thorne</td>
+            <td hlmTd class="px-4 py-4">
+              <span hlmBadge variant="destructive" role="status" class="rounded-sm text-xs"
+                >No-show</span
+              >
+            </td>
+            <td hlmTd class="px-6 py-4 text-right">
+              <button hlmBtn variant="ghost" size="xs" type="button" class="text-xs">
+                Reschedule
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Right 4 Columns: Triage Vitals & Front-Office Actions -->
+  <aside
+    aria-label="Quick triage and tasks"
+    class="flex flex-col divide-y divide-border lg:col-span-4"
+  >
+    <!-- Zone 1: Quick Triage Vitals Capture -->
+    <section class="flex flex-col gap-4 p-6">
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex flex-col gap-1">
+          <h2 class="text-base">Triage vitals</h2>
+          <p class="text-xs">Elena Rostova · MRN-048291</p>
+          <span class="text-xs">Requested by Dr. Aris Thorne</span>
+        </div>
+        <span class="text-xs">09:30</span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <div hlmField class="gap-1">
+          <label hlmFieldLabel for="temperature" class="text-xs">Temperature (°C)</label>
+          <input
+            hlmInput
+            id="temperature"
+            type="number"
+            step="0.1"
+            inputmode="decimal"
+            placeholder="36.8"
+            class="text-sm"
+          />
+        </div>
+
+        <div hlmField class="gap-1">
+          <label hlmFieldLabel for="heart-rate" class="text-xs">Heart rate (bpm)</label>
+          <input
+            hlmInput
+            id="heart-rate"
+            type="number"
+            step="1"
+            inputmode="numeric"
+            placeholder="72"
+            class="text-sm"
+          />
+        </div>
+
+        <div hlmField class="gap-1">
+          <label hlmFieldLabel for="systolic-bp" class="text-xs">Systolic BP (mmHg)</label>
+          <input
+            hlmInput
+            id="systolic-bp"
+            type="number"
+            step="1"
+            inputmode="numeric"
+            placeholder="120"
+            class="text-sm"
+          />
+        </div>
+
+        <div hlmField class="gap-1">
+          <label hlmFieldLabel for="diastolic-bp" class="text-xs">Diastolic BP (mmHg)</label>
+          <input
+            hlmInput
+            id="diastolic-bp"
+            type="number"
+            step="1"
+            inputmode="numeric"
+            placeholder="80"
+            class="text-sm"
+          />
+        </div>
+
+        <div hlmField class="gap-1">
+          <label hlmFieldLabel for="respiratory-rate" class="text-xs">Resp. rate (/min)</label>
+          <input
+            hlmInput
+            id="respiratory-rate"
+            type="number"
+            step="1"
+            inputmode="numeric"
+            placeholder="16"
+            class="text-sm"
+          />
+        </div>
+
+        <div hlmField class="gap-1">
+          <label hlmFieldLabel for="weight" class="text-xs">Weight (kg)</label>
+          <input
+            hlmInput
+            id="weight"
+            type="number"
+            step="0.1"
+            inputmode="decimal"
+            placeholder="68.5"
+            class="text-sm"
+          />
+        </div>
+
+        <div hlmField class="gap-1">
+          <label hlmFieldLabel for="height" class="text-xs">Height (cm)</label>
+          <input
+            hlmInput
+            id="height"
+            type="number"
+            step="1"
+            inputmode="numeric"
+            placeholder="170"
+            class="text-sm"
+          />
+        </div>
+
+        <div hlmField class="gap-1">
+          <label hlmFieldLabel for="waist" class="text-xs">Waist circ. (cm)</label>
+          <input
+            hlmInput
+            id="waist"
+            type="number"
+            step="0.1"
+            inputmode="decimal"
+            placeholder="78.0"
+            class="text-sm"
+          />
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2">
+        <button hlmBtn size="lg" type="button" class="w-full px-4 py-2 text-sm">
+          Save triage vitals
+        </button>
+      </div>
+    </section>
+
+    <!-- Zone 2: Clinician Readiness & Next Open Slots -->
+    <section class="flex flex-col gap-4 p-6">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base">Clinician readiness</h2>
+        <a hlmBtn variant="link" href="#" class="h-auto p-0 text-xs">Full calendar</a>
+      </div>
+
+      <ul class="divide-y divide-border border-y border-border">
+        <li class="flex items-center justify-between gap-2 py-2">
+          <div class="flex flex-col">
+            <span class="text-sm">Dr. Aris Thorne · Room 2</span>
+            <span class="text-xs">Available · Next open slot 10:30</span>
+          </div>
+          <button hlmBtn variant="outline" size="xs" type="button" class="shrink-0 text-xs">
+            Book slot
+          </button>
+        </li>
+        <li class="flex items-center justify-between gap-2 py-2">
+          <div class="flex flex-col">
+            <span class="text-sm">Dr. Mei Lin · Room 4</span>
+            <span class="text-xs">In visit · Next open slot 11:15</span>
+          </div>
+          <button hlmBtn variant="ghost" size="xs" type="button" class="shrink-0 text-xs">
+            Book slot
+          </button>
+        </li>
+      </ul>
+    </section>
+  </aside>
 </div>

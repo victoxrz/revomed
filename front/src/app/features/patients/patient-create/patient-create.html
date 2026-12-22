@@ -3,10 +3,17 @@
     class="flex min-h-12 w-full flex-wrap items-center justify-between gap-4 border-b border-border bg-background px-4 py-1"
   >
     <div class="flex items-center gap-2">
-      <a hlmBtn variant="ghost" size="xs" routerLink="/dashboard" class="gap-1 text-xs">
+      <button
+        hlmBtn
+        variant="ghost"
+        size="xs"
+        type="button"
+        (click)="goBack()"
+        class="gap-1 text-xs"
+      >
         <ng-icon name="lucideArrowLeft" />
-        <span>Front desk</span>
-      </a>
+        <span>Back</span>
+      </button>
 
       <div class="flex items-center gap-2">
         <ng-icon name="lucideHospital" size="1.2rem" />

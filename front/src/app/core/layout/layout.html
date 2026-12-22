@@ -1,0 +1,63 @@
+<ng-container *transloco="let t">
+  <div class="[--header-height:--spacing(14)]">
+    <div hlmSidebarWrapper class="flex flex-col">
+      <revomed-topbar />
+
+      <div class="flex flex-1">
+        <hlm-sidebar
+          class="top-(--header-height) h-[calc(100svh-var(--header-height))]!"
+          [sidebarContainerClass]="'top-(--header-height) h-[calc(100svh-var(--header-height))]!'"
+        >
+          <div hlmSidebarContent>
+            <nav hlmSidebarGroup [attr.aria-label]="t('layout.nav.label')">
+              <div hlmSidebarGroupContent>
+                <ul hlmSidebarMenu class="gap-y-0.25">
+                  @for (item of navItems(); track item.label) {
+                    <li hlmSidebarMenuItem>
+                      <a
+                        hlmSidebarMenuButton
+                        [routerLink]="item.path"
+                        routerLinkActive
+                        #rla="routerLinkActive"
+                        [routerLinkActiveOptions]="{ exact: item.path === '/' }"
+                        [isActive]="rla.isActive"
+                        ariaCurrentWhenActive="page"
+                        class="relative overflow-visible before:absolute before:inset-x-0 before:-inset-y-px"
+                      >
+                        <ng-icon [name]="item.icon" />
+                        <span>{{ t(item.label) }}</span>
+                      </a>
+                    </li>
+                  }
+                </ul>
+              </div>
+            </nav>
+          </div>
+
+          <!-- Staff Identity Footer -->
+          <div hlmSidebarFooter class="border-t border-border p-4">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex flex-col">
+                <span class="text-xs">{{ t('layout.staff.name') }}</span>
+                <span class="text-xs">{{ t('layout.staff.role') }}</span>
+              </div>
+              <button
+                hlmBtn
+                variant="ghost"
+                size="icon-lg"
+                type="button"
+                [attr.aria-label]="t('layout.staff.settings')"
+              >
+                <ng-icon name="lucideSettings" />
+              </button>
+            </div>
+          </div>
+        </hlm-sidebar>
+
+        <main hlmSidebarInset class="min-w-0">
+          <router-outlet />
+        </main>
+      </div>
+    </div>
+  </div>
+</ng-container>
