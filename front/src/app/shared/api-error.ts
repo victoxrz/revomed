@@ -34,7 +34,7 @@ export function parseApiError(error: HttpErrorResponse): ApiError {
     message:
       body?.detail ??
       (hasFieldErrors ? 'Please fix the highlighted fields.' : body?.title) ??
-      'Something went wrong. Please try again.',
+      'Something went wrong on our end.',
     fieldErrors,
   };
 }

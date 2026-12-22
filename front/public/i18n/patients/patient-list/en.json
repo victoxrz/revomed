@@ -5,15 +5,15 @@
   "patientId": "ID #{{ id }}",
   "columns": {
     "patient": "Patient",
-    "idnp": "IDNP (last 4)",
+    "idnp": "IDNP",
     "action": "Action"
   },
   "actions": {
     "retry": "Try again",
     "register": "Register patient",
-    "openRecord": "Open record",
-    "openUnavailable": "Patient record view is not available yet."
+    "openRecord": "Open record"
   },
+  "errorTitle": "We couldn't load the patients",
   "empty": {
     "title": "No patients yet",
     "description": "Register a patient to start building the directory."

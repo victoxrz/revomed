@@ -7,101 +7,115 @@
   </ng-template>
   <!-- Main Workspace: Directory Table + Pagination -->
   <section class="flex flex-1 flex-col" [attr.aria-label]="t('patientList.directoryLabel')">
-    <div class="flex flex-wrap items-center justify-between gap-2 px-6 py-4">
+    <div class="flex flex-wrap items-center justify-between px-6 py-4 border-b border-border">
       <h1 class="text-xl">{{ t('patientList.title') }}</h1>
     </div>
 
-    @if (error()) {
-      <div
-        role="alert"
-        class="mx-6 mt-4 flex flex-wrap items-center justify-between gap-4 rounded-md border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive"
-      >
-        <span>{{ error() }}</span>
-        <button hlmBtn variant="outline" size="sm" type="button" (click)="retry()">
-          {{ t('patientList.actions.retry') }}
-        </button>
-      </div>
-    } @else {
-      <div hlmTableContainer class="w-full bg-background">
-        <table hlmTable class="border-collapse text-left">
-          <thead hlmTHead>
-            <tr hlmTr class="border-b border-border hover:bg-transparent">
-              <th hlmTh scope="col" aria-sort="ascending" class="h-auto px-6 py-2 text-xs">
-                {{ t('patientList.columns.patient') }}
-              </th>
-              <th hlmTh scope="col" class="h-auto px-4 py-2 text-xs">
-                {{ t('patientList.columns.idnp') }}
-              </th>
-              <th hlmTh scope="col" class="h-auto px-6 py-2 text-right text-xs">
-                {{ t('patientList.columns.action') }}
-              </th>
-            </tr>
-          </thead>
-          <tbody hlmTBody class="divide-y divide-border">
-            @if (loading()) {
-              @for (row of skeletonRows(); track row) {
-                <tr hlmTr class="hover:bg-transparent">
-                  <td hlmTd class="px-6 py-4">
-                    <div class="flex flex-col gap-1.5">
-                      <div hlmSkeleton class="h-4 w-36"></div>
-                      <div hlmSkeleton class="h-3 w-20"></div>
-                    </div>
-                  </td>
-                  <td hlmTd class="px-4 py-4">
-                    <div hlmSkeleton class="h-3 w-16"></div>
-                  </td>
-                  <td hlmTd class="px-6 py-4 text-right">
-                    <div hlmSkeleton class="ml-auto h-7 w-24"></div>
-                  </td>
-                </tr>
-              }
-            } @else if (patients().length === 0) {
-              <tr hlmTr class="hover:bg-transparent">
-                <td hlmTd colspan="3" class="px-6 py-16 text-center">
-                  <div class="flex flex-col items-center gap-2">
-                    <p class="text-sm font-medium">{{ t('patientList.empty.title') }}</p>
-                    <p class="text-xs text-muted-foreground">
-                      {{ t('patientList.empty.description') }}
-                    </p>
-                    <a hlmBtn routerLink="/patients/create" class="mt-2">
-                      {{ t('patientList.actions.register') }}
-                    </a>
-                  </div>
-                </td>
+    <div class="px-6 pt-6">
+      @if (error()) {
+        <hlm-alert variant="destructive">
+          <ng-icon name="lucideAlertCircle" />
+          <div
+            hlmAlertDescription
+            class="col-start-2 flex flex-wrap items-center justify-between gap-2"
+          >
+            <div>
+              <h4 hlmAlertTitle>{{ t('patientList.errorTitle') }}</h4>
+              <p>{{ error() }}</p>
+            </div>
+            <div>
+              <button hlmBtn variant="destructive" type="button" (click)="retry()">
+                {{ t('patientList.actions.retry') }}
+              </button>
+            </div>
+          </div>
+        </hlm-alert>
+      } @else {
+        <div hlmTableContainer class="w-full overflow-auto rounded-lg border border-border">
+          <table hlmTable class="border-collapse text-left table-fixed">
+            <thead hlmTHead>
+              <tr hlmTr class="border-b border-border hover:bg-transparent">
+                <th hlmTh scope="col" aria-sort="ascending" class="h-auto px-6 py-2 text-xs">
+                  {{ t('patientList.columns.patient') }}
+                </th>
+                <th hlmTh scope="col" class="h-auto px-4 py-2 w-32 text-xs">
+                  {{ t('patientList.columns.idnp') }}
+                </th>
+                <th hlmTh scope="col" class="h-auto px-6 py-2 w-48 text-right text-xs">
+                  {{ t('patientList.columns.action') }}
+                </th>
               </tr>
-            } @else {
-              @for (patient of patients(); track patient.id) {
-                <tr hlmTr>
-                  <td hlmTd class="px-6 py-4">
-                    <div class="flex flex-col">
-                      <span class="text-sm"> {{ patient.firstName }} {{ patient.lastName }} </span>
-                      <span class="font-mono text-xs text-muted-foreground tabular-nums">
-                        {{ t('patientList.patientId', { id: patient.id }) }}
-                      </span>
+            </thead>
+            <tbody hlmTBody class="divide-y divide-border">
+              @if (isLoading()) {
+                @for (row of skeletonRows(); track row) {
+                  <tr hlmTr class="hover:bg-transparent">
+                    <td hlmTd class="px-6 py-4">
+                      <div class="flex flex-col gap-2">
+                        <div hlmSkeleton class="h-4 w-36"></div>
+                        <div hlmSkeleton class="h-3 w-20"></div>
+                      </div>
+                    </td>
+                    <td hlmTd class="px-4 py-4">
+                      <div hlmSkeleton class="h-3 w-16"></div>
+                    </td>
+                    <td hlmTd class="px-6 py-4 text-right">
+                      <div hlmSkeleton class="ml-auto h-7 w-24"></div>
+                    </td>
+                  </tr>
+                }
+              } @else if (patients().length === 0) {
+                <tr hlmTr class="hover:bg-transparent">
+                  <td hlmTd colspan="3" class="p-6">
+                    <div hlmEmpty>
+                      <div hlmEmptyHeader>
+                        <div hlmEmptyMedia variant="icon">
+                          <ng-icon name="lucideUsers" />
+                        </div>
+                        <h2 hlmEmptyTitle>{{ t('patientList.empty.title') }}</h2>
+                        <p hlmEmptyDescription>{{ t('patientList.empty.description') }}</p>
+                      </div>
+                      <div hlmEmptyContent>
+                        <a hlmBtn routerLink="/patients/create">
+                          {{ t('patientList.actions.register') }}
+                        </a>
+                      </div>
                     </div>
                   </td>
-                  <td hlmTd class="px-4 py-4 font-mono text-xs text-muted-foreground tabular-nums">
-                    ••••{{ patient.idnpSuffix }}
-                  </td>
-                  <td hlmTd class="px-6 py-4 text-right">
-                    <button
-                      hlmBtn
-                      variant="outline"
-                      size="sm"
-                      type="button"
-                      disabled
-                      [title]="t('patientList.actions.openUnavailable')"
-                    >
-                      {{ t('patientList.actions.openRecord') }}
-                    </button>
-                  </td>
                 </tr>
+              } @else {
+                @for (patient of patients(); track patient.id) {
+                  <tr hlmTableRow>
+                    <td hlmTableCell class="px-6 py-4">
+                      <div class="flex flex-col">
+                        @let fullName = patient.firstName + ' ' + patient.lastName;
+                        <span class="text-sm truncate" [title]="fullName">
+                          {{ fullName }}
+                        </span>
+                        <span class="font-mono text-xs text-muted-foreground tabular-nums">
+                          {{ t('patientList.patientId', { id: patient.id }) }}
+                        </span>
+                      </div>
+                    </td>
+                    <td
+                      hlmTableCell
+                      class="px-4 py-4 font-mono text-xs text-muted-foreground tabular-nums"
+                    >
+                      ••••{{ patient.idnpSuffix }}
+                    </td>
+                    <td hlmTableCell class="px-6 py-4 text-right">
+                      <button hlmBtn variant="outline" size="sm" type="button">
+                        {{ t('patientList.actions.openRecord') }}
+                      </button>
+                    </td>
+                  </tr>
+                }
               }
-            }
-          </tbody>
-        </table>
-      </div>
-    }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
   </section>
 
   <!-- Pagination Footer -->
@@ -110,7 +124,7 @@
       class="sticky bottom-0 z-10 mt-auto border-t border-border bg-background h-(--header-height) items-center flex"
     >
       <hlm-numbered-pagination
-        class="w-full"
+        class="w-full px-2"
         [(currentPage)]="page"
         [(itemsPerPage)]="pageSize"
         [totalItems]="totalCount()"

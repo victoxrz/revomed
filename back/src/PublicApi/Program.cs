@@ -300,12 +300,11 @@ public sealed class Program
                 schema.Type = values[0] switch
                 {
                     JsonValue value when value.TryGetValue<string>(out _) => JsonSchemaType.String,
-                    JsonValue value
-                        when value.TryGetValue<int>(out _) || value.TryGetValue<long>(out _) =>
+                    JsonValue value when value.TryGetValue<int>(out _) || value.TryGetValue<long>(out _) =>
                         JsonSchemaType.Integer,
                     JsonValue value
-                        when value.TryGetValue<double>(out _)
-                            || value.TryGetValue<decimal>(out _) => JsonSchemaType.Number,
+                        when value.TryGetValue<double>(out _) || value.TryGetValue<decimal>(out _) =>
+                        JsonSchemaType.Number,
                     _ => null,
                 };
             }

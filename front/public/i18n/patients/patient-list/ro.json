@@ -5,15 +5,15 @@
   "patientId": "ID #{{ id }}",
   "columns": {
     "patient": "Pacient",
-    "idnp": "IDNP (ultimele 4)",
+    "idnp": "IDNP",
     "action": "Acțiune"
   },
   "actions": {
     "retry": "Încearcă din nou",
     "register": "Înregistrează pacient",
-    "openRecord": "Deschide fișa",
-    "openUnavailable": "Vizualizarea fișei pacientului nu este încă disponibilă."
+    "openRecord": "Deschide fișa"
   },
+  "errorTitle": "Nu am putut încărca pacienții",
   "empty": {
     "title": "Încă nu există pacienți",
     "description": "Înregistrează un pacient pentru a începe directorul."
