@@ -1,17 +1,15 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideAlertCircle, lucideUserPlus, lucideUsers } from '@ng-icons/lucide';
-import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
+import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmEmptyImports } from '@spartan-ng/helm/empty';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import { PatientsService } from '@api';
-import { parseApiError } from '@shared/api-error';
-import { catchError, map, tap, throwError } from 'rxjs';
+import { catchError, tap, throwError } from 'rxjs';
 import { HlmNumberedPagination } from '@spartan-ng/helm/pagination';
 import { HlmAlertImports } from '@spartan-ng/helm/alert';
 import { TopbarAction } from '../../../core/topbar/topbar-action';
@@ -43,6 +41,11 @@ import { TopbarAction } from '../../../core/topbar/topbar-action';
 })
 export default class PatientList {
   private readonly patientsService = inject(PatientsService);
+  private readonly transloco = inject(TranslocoService);
+
+  private readonly activeLang = toSignal(this.transloco.langChanges$, {
+    initialValue: this.transloco.getActiveLang(),
+  });
 
   protected readonly pageSizes = [8, 16, 32];
   protected readonly pageSize = signal(this.pageSizes[0]);
@@ -57,33 +60,7 @@ export default class PatientList {
     params: () => ({ page: this.page(), pageSize: this.pageSize() }),
     stream: ({ params: { page, pageSize } }) =>
       this.patientsService.patientsList({ Page: page, PageSize: pageSize }).pipe(
-        map((response) => ({
-          patients: response.patients.concat([
-            {
-              firstName: 'John',
-              lastName: 'Doe',
-              idnpSuffix: '1234',
-              id: 2,
-            },
-            {
-              firstName: 'Johndsadasdas',
-              lastName: 'Doe',
-              idnpSuffix: '1234',
-              id: 3,
-            },
-
-            {
-              firstName: 'Johndsadasdassadaasd',
-              lastName: 'Doe',
-              idnpSuffix: '1234',
-              id: 1,
-            },
-          ]),
-          totalCount: 3,
-        })),
-        catchError((err: HttpErrorResponse) =>
-          throwError(() => new Error(parseApiError(err).message)),
-        ),
+        catchError(() => throwError(() => new Error())),
         tap(({ patients, totalCount }) => {
           const lastPage = Math.max(1, Math.ceil(totalCount / pageSize));
           if (patients.length === 0 && page > lastPage) this.page.set(lastPage);
@@ -95,7 +72,12 @@ export default class PatientList {
     this.resource.hasValue() ? this.resource.value() : undefined,
   );
 
-  protected readonly error = computed(() => this.resource.error()?.message ?? null);
+  protected readonly error = computed(() => {
+    const error = this.resource.error();
+    if (!error) return null;
+    this.activeLang();
+    return error.message || this.transloco.translate('errorDescription');
+  });
   protected readonly patients = computed(() => this.data()?.patients ?? []);
 
   protected readonly totalCount = linkedSignal<number | undefined, number>({

@@ -1,40 +1,29 @@
-// shared/api-error.ts
 import { HttpErrorResponse } from '@angular/common/http';
 
-interface ProblemDetails {
-  title?: string;
-  detail?: string;
-  errors?: Record<string, string[]>;
+interface ApiError {
+  messageKey?: string;
 }
 
-export interface ApiError {
-  /** General message to show in a banner/toast */
-  message: string;
-  /** Per-field messages, keys are camelCased to match form controls */
-  fieldErrors: Record<string, string[]>;
+function parseBody(raw: unknown): ApiError | null {
+  if (typeof raw === 'string') {
+    try {
+      const parsed: unknown = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' ? (parsed as ApiError) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  return raw && typeof raw === 'object' ? (raw as ApiError) : null;
 }
 
-const camelCase = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+// TODO: backend might return an message key
+// (used as translation key) to describe the details field
+export function parseApiError(response: HttpErrorResponse): ApiError {
+  if (response.status === 0) return { messageKey: 'errorNetwork' };
 
-export function parseApiError(error: HttpErrorResponse): ApiError {
-  if (error.status === 0) {
-    return { message: 'Cannot reach the server. Check your connection.', fieldErrors: {} };
-  }
-
-  const body = error.error as ProblemDetails | null;
-  const fieldErrors: Record<string, string[]> = {};
-
-  for (const [key, messages] of Object.entries(body?.errors ?? {})) {
-    fieldErrors[camelCase(key)] = messages;
-  }
-
-  const hasFieldErrors = Object.keys(fieldErrors).length > 0;
-
+  const body = parseBody(response.error);
   return {
-    message:
-      body?.detail ??
-      (hasFieldErrors ? 'Please fix the highlighted fields.' : body?.title) ??
-      'Something went wrong on our end.',
-    fieldErrors,
+    messageKey: body?.messageKey ?? 'errorDescription',
   };
 }

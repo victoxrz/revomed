@@ -22,11 +22,9 @@ export default class PatientCreate {
   private readonly location = inject(Location);
 
   protected readonly submitting = signal(false);
-  protected readonly error = signal<string | null>(null);
 
   protected register(body: PatientsCreateRequest) {
     this.submitting.set(true);
-    this.error.set(null);
     this.http
       .patientsCreate({
         body,
@@ -34,15 +32,16 @@ export default class PatientCreate {
       .subscribe({
         next: () => {
           this.submitting.set(false);
-          void this.router.navigate(['/']);
+          void this.router.navigate(['/patients']);
         },
         error: (err: HttpErrorResponse) => {
           this.submitting.set(false);
           if (err.status !== 400) return; // interceptor already dealt with it
-          const parsed = parseApiError(err);
-          this.error.set(parsed.message);
-          console.log(parsed.fieldErrors);
-          // this.fieldErrors.set(parsed.fieldErrors);
+          const { messageKey } = parseApiError(err);
+          if (messageKey) {
+            // TODO: toast this
+            console.warn('API error message key:', messageKey);
+          }
         },
       });
   }

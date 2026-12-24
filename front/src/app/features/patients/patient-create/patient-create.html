@@ -30,15 +30,6 @@
       </p>
     </div>
 
-    @if (error()) {
-      <div
-        role="alert"
-        class="mx-6 mt-4 rounded-md border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive"
-      >
-        {{ error() }}
-      </div>
-    }
-
     <revomed-patient-create-form (submitted)="register($event)" />
   </main>
 </div>

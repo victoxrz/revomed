@@ -1,6 +1,6 @@
 <ng-container *transloco="let t">
   <ng-template revomedTopbarAction>
-    <a hlmBtn routerLink="/patients/create">
+    <a hlmBtn routerLink="/patients/create" variant="outline">
       <ng-icon name="lucideUserPlus" />
       {{ t('patientList.actions.register') }}
     </a>
@@ -20,7 +20,7 @@
             class="col-start-2 flex flex-wrap items-center justify-between gap-2"
           >
             <div>
-              <h4 hlmAlertTitle>{{ t('patientList.errorTitle') }}</h4>
+              <h4 hlmAlertTitle>{{ t('errorTitle') }}</h4>
               <p>{{ error() }}</p>
             </div>
             <div>
@@ -104,9 +104,14 @@
                       ••••{{ patient.idnpSuffix }}
                     </td>
                     <td hlmTableCell class="px-6 py-4 text-right">
-                      <button hlmBtn variant="outline" size="sm" type="button">
+                      <a
+                        hlmBtn
+                        variant="outline"
+                        size="sm"
+                        [routerLink]="['/patients', patient.id]"
+                      >
                         {{ t('patientList.actions.openRecord') }}
-                      </button>
+                      </a>
                     </td>
                   </tr>
                 }

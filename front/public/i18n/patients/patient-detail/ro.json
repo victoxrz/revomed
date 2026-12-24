@@ -1,0 +1,74 @@
+{
+  "label": "Fișa pacientului",
+  "back": "Pacienți",
+  "portalActive": "Portal activ",
+  "patientId": "ID #{{ id }}",
+  "notFound": "Pacientul nu a fost găsit.",
+  "actions": {
+    "retry": "Încearcă din nou",
+    "register": "Înregistrează pacient",
+    "edit": "Editează fișa",
+    "book": "Programează consultație"
+  },
+  "tabs": {
+    "label": "Secțiunile fișei pacientului",
+    "profile": "Profil",
+    "appointments": "Programări ({{ count }})",
+    "vitals": "Semne vitale triaj"
+  },
+  "sections": {
+    "identity": {
+      "title": "Identitate și date demografice",
+      "description": "Identitatea legală și atributele clinice de bază."
+    },
+    "contact": {
+      "title": "Contact și adresă",
+      "description": "Folosite pentru memento-uri, coduri de check-in și invitații în portal."
+    },
+    "employment": {
+      "title": "Angajare și asigurare",
+      "description": "Ocupația și polița de asigurare medicală activă."
+    }
+  },
+  "fields": {
+    "fullName": "Nume complet",
+    "idnp": "IDNP",
+    "birthday": "Data nașterii",
+    "gender": "Sex",
+    "bloodType": "Grupa sanguină",
+    "phone": "Telefon",
+    "email": "Email",
+    "address": "Adresă",
+    "occupation": "Ocupație",
+    "insurancePolicy": "Poliță de asigurare"
+  },
+  "genderOptions": {
+    "Male": "Masculin",
+    "Female": "Feminin",
+    "Other": "Altul"
+  },
+  "placeholders": {
+    "appointments": {
+      "dateSlot": "Data și intervalul",
+      "clinicianVisit": "Medic și vizită",
+      "status": "Status",
+      "action": "Acțiune",
+      "triagePending": "Triaj în așteptare",
+      "completed": "Finalizată",
+      "recordVitals": "Înregistrează semnele",
+      "viewSummary": "Vezi rezumatul"
+    },
+    "vitals": {
+      "title": "Ultimele semne vitale de triaj",
+      "recordedBy": "Înregistrat de {{ name }}",
+      "temperature": "Temperatură",
+      "heartRate": "Frecvență cardiacă",
+      "systolicBp": "Tensiune sistolică",
+      "diastolicBp": "Tensiune diastolică",
+      "respRate": "Frecvență respiratorie",
+      "weight": "Greutate",
+      "height": "Înălțime",
+      "waist": "Circumferință talie"
+    }
+  }
+}

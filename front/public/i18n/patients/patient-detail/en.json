@@ -1,0 +1,74 @@
+{
+  "label": "Patient record",
+  "back": "Patients",
+  "portalActive": "Portal active",
+  "patientId": "ID #{{ id }}",
+  "notFound": "Patient not found.",
+  "actions": {
+    "retry": "Try again",
+    "register": "Register patient",
+    "edit": "Edit record",
+    "book": "Book appointment"
+  },
+  "tabs": {
+    "label": "Patient record sections",
+    "profile": "Profile",
+    "appointments": "Appointments ({{ count }})",
+    "vitals": "Triage vitals"
+  },
+  "sections": {
+    "identity": {
+      "title": "Identity & demographics",
+      "description": "Legal identity and clinical baseline attributes."
+    },
+    "contact": {
+      "title": "Contact & address",
+      "description": "Used for reminders, check-in codes, and portal invites."
+    },
+    "employment": {
+      "title": "Employment & insurance",
+      "description": "Occupation and active medical insurance policy."
+    }
+  },
+  "fields": {
+    "fullName": "Full name",
+    "idnp": "IDNP",
+    "birthday": "Birthday",
+    "gender": "Gender",
+    "bloodType": "Blood type",
+    "phone": "Phone",
+    "email": "Email",
+    "address": "Address",
+    "occupation": "Occupation",
+    "insurancePolicy": "Insurance policy"
+  },
+  "genderOptions": {
+    "Male": "Male",
+    "Female": "Female",
+    "Other": "Other"
+  },
+  "placeholders": {
+    "appointments": {
+      "dateSlot": "Date & slot",
+      "clinicianVisit": "Clinician & visit",
+      "status": "Status",
+      "action": "Action",
+      "triagePending": "Triage pending",
+      "completed": "Completed",
+      "recordVitals": "Record vitals",
+      "viewSummary": "View summary"
+    },
+    "vitals": {
+      "title": "Latest triage vitals",
+      "recordedBy": "Recorded by {{ name }}",
+      "temperature": "Temperature",
+      "heartRate": "Heart rate",
+      "systolicBp": "Systolic BP",
+      "diastolicBp": "Diastolic BP",
+      "respRate": "Resp. rate",
+      "weight": "Weight",
+      "height": "Height",
+      "waist": "Waist circ."
+    }
+  }
+}

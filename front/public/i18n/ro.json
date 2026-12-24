@@ -1,4 +1,6 @@
 {
+  "errorTitle": "Nu am putut încărca.",
+  "errorDescription": "Ceva a mers greșit la noi.",
   "validation": {
     "required": "Acest câmp este obligatoriu.",
     "email": "Introduceți o adresă de email validă.",

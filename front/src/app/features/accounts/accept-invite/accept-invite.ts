@@ -1,16 +1,19 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { GoogleButton } from '../../../core/google-button';
 import { AcceptInviteForm, AcceptInviteFormValue } from './accept-invite-form/accept-invite-form';
 import { AccountsInviteInfoResponse, AccountsService } from '@api';
+import { parseApiError } from '@shared/api-error';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 @Component({
   selector: 'revomed-accept-invite',
-  imports: [GoogleButton, AcceptInviteForm],
+  imports: [GoogleButton, AcceptInviteForm, TranslocoPipe],
   template: `
     <h1 class="mb-2 font-medium text-lg">Accept invitation</h1>
-    @if (error()) {
-      <p class="text-sm text-destructive">{{ error() }}</p>
+    @if (error(); as errorKey) {
+      <p class="text-sm text-destructive">{{ errorKey | transloco }}</p>
     } @else if (invite(); as invite) {
       <p class="mb-3 text-sm text-muted-foreground">{{ invite.email }}</p>
       @if (canUseGoogle()) {
@@ -46,7 +49,7 @@ export default class AcceptInvite implements OnInit {
 
   ngOnInit() {
     if (!this.userId || !this.token) {
-      this.error.set('Invalid or expired invitation.');
+      this.error.set('errors.invalidInvite');
       return;
     }
     this.http
@@ -58,7 +61,7 @@ export default class AcceptInvite implements OnInit {
       })
       .subscribe({
         next: (invite) => this.invite.set(invite),
-        error: () => this.error.set('Invalid or expired invitation.'),
+        error: () => this.error.set('errors.invalidInvite'),
       });
   }
 
@@ -73,6 +76,7 @@ export default class AcceptInvite implements OnInit {
       })
       .subscribe({
         next: () => this.onAccepted(),
+        error: (err: HttpErrorResponse) => this.handleError(err),
       });
   }
 
@@ -87,7 +91,16 @@ export default class AcceptInvite implements OnInit {
       })
       .subscribe({
         next: () => this.onAccepted(),
+        error: (err: HttpErrorResponse) => this.handleError(err),
       });
+  }
+
+  private handleError(err: HttpErrorResponse) {
+    const { messageKey } = parseApiError(err);
+    if (messageKey) {
+      // TODO: toast this
+      console.warn('API error message key:', messageKey);
+    }
   }
 
   private onAccepted() {

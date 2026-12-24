@@ -13,7 +13,6 @@
     "register": "Înregistrează pacient",
     "openRecord": "Deschide fișa"
   },
-  "errorTitle": "Nu am putut încărca pacienții",
   "empty": {
     "title": "Încă nu există pacienți",
     "description": "Înregistrează un pacient pentru a începe directorul."

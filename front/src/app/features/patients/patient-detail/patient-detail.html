@@ -1,0 +1,308 @@
+<ng-container *transloco="let t">
+  <ng-template revomedTopbarAction>
+    <a hlmBtn routerLink="/patients/create" variant="outline">
+      <ng-icon name="lucideUserPlus" />
+      {{ t('patientDetail.actions.register') }}
+    </a>
+  </ng-template>
+
+  <section class="flex flex-1 flex-col" [attr.aria-label]="t('patientDetail.label')">
+    <!-- Contextual Patient Record Header -->
+    <div class="flex flex-col items-start gap-4 px-6 py-4">
+      <a hlmBtn variant="link" routerLink="/patients" class="h-auto p-0 gap-1">
+        <ng-icon name="lucideArrowLeft" />
+        {{ t('patientDetail.back') }}
+      </a>
+
+      <div class="flex w-full flex-wrap items-center justify-between gap-4">
+        @if (patient(); as patient) {
+          <div class="flex flex-wrap items-baseline gap-3">
+            <h1 class="text-xl">{{ displayName() }}</h1>
+            <span class="font-mono text-xs text-muted-foreground tabular-nums">
+              {{ t('patientDetail.patientId', { id: patient.id }) }}
+            </span>
+            <span hlmBadge variant="success" role="status" class="rounded-sm text-xs">
+              {{ t('patientDetail.portalActive') }}
+            </span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button hlmBtn variant="outline" type="button">
+              {{ t('patientDetail.actions.edit') }}
+            </button>
+            <button hlmBtn type="button">
+              {{ t('patientDetail.actions.book') }}
+            </button>
+          </div>
+        } @else if (isLoading()) {
+          <div class="flex items-center gap-3">
+            <div hlmSkeleton class="h-6 w-40"></div>
+            <div hlmSkeleton class="h-4 w-20"></div>
+          </div>
+        }
+      </div>
+    </div>
+
+    @if (error()) {
+      <div class="px-6 pt-6">
+        <hlm-alert variant="destructive">
+          <ng-icon name="lucideAlertCircle" />
+          <div
+            hlmAlertDescription
+            class="col-start-2 flex flex-wrap items-center justify-between gap-2"
+          >
+            <div>
+              <h4 hlmAlertTitle>{{ t('errorTitle') }}</h4>
+              <p>{{ error() }}</p>
+            </div>
+            <div>
+              <button hlmBtn variant="destructive" type="button" (click)="retry()">
+                {{ t('patientDetail.actions.retry') }}
+              </button>
+            </div>
+          </div>
+        </hlm-alert>
+      </div>
+    } @else if (isLoading()) {
+      <div class="flex flex-1 flex-col divide-y divide-border">
+        @for (section of [1, 2, 3]; track section) {
+          <section class="grid grid-cols-1 gap-6 p-6 md:grid-cols-12">
+            <div class="flex flex-col gap-2 md:col-span-4">
+              <div hlmSkeleton class="h-5 w-40"></div>
+              <div hlmSkeleton class="h-4 w-56"></div>
+            </div>
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:col-span-8">
+              @for (field of [1, 2, 3, 4]; track field) {
+                <div class="flex flex-col gap-2">
+                  <div hlmSkeleton class="h-3 w-20"></div>
+                  <div hlmSkeleton class="h-5 w-36"></div>
+                </div>
+              }
+            </div>
+          </section>
+        }
+      </div>
+    } @else if (patient(); as patient) {
+      <hlm-tabs tab="profile" class="flex flex-1 flex-col gap-0">
+        <!-- Tabs Navigation -->
+        <div class="border-b border-border px-6">
+          <hlm-tabs-list variant="line" [attr.aria-label]="t('patientDetail.tabs.label')">
+            <button hlmTabsTrigger="profile">
+              {{ t('patientDetail.tabs.profile') }}
+            </button>
+            <button hlmTabsTrigger="appointments">
+              {{ t('patientDetail.tabs.appointments', { count: placeholderAppointments.length }) }}
+            </button>
+            <button hlmTabsTrigger="vitals">
+              {{ t('patientDetail.tabs.vitals') }}
+            </button>
+          </hlm-tabs-list>
+        </div>
+
+        <!-- Profile Tab -->
+        <div hlmTabsContent="profile" class="flex flex-1 flex-col divide-y divide-border">
+          <!-- Identity & Demographics -->
+          <section class="grid grid-cols-1 gap-6 p-6 md:grid-cols-12">
+            <div class="flex flex-col gap-1 md:col-span-4">
+              <h2 class="text-base">{{ t('patientDetail.sections.identity.title') }}</h2>
+              <p class="text-sm text-muted-foreground">
+                {{ t('patientDetail.sections.identity.description') }}
+              </p>
+            </div>
+
+            <dl class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 md:col-span-8">
+              <div class="flex flex-col gap-1 sm:col-span-2">
+                <dt class="text-xs text-muted-foreground">
+                  {{ t('patientDetail.fields.fullName') }}
+                </dt>
+                <dd class="text-sm">{{ fullLegalName() }}</dd>
+              </div>
+
+              <div class="flex flex-col gap-1">
+                <dt class="text-xs text-muted-foreground">
+                  {{ t('patientDetail.fields.idnp') }}
+                </dt>
+                <dd class="font-mono text-sm tabular-nums">{{ patient.idnp }}</dd>
+              </div>
+
+              <div class="flex flex-col gap-1">
+                <dt class="text-xs text-muted-foreground">
+                  {{ t('patientDetail.fields.birthday') }}
+                </dt>
+                <dd class="font-mono text-sm tabular-nums">
+                  @if (birthday(); as birthday) {
+                    {{ birthday.formatted }}
+                    @if (birthday.age !== null) {
+                      ({{ birthday.age }})
+                    }
+                  } @else {
+                    —
+                  }
+                </dd>
+              </div>
+
+              <div class="flex flex-col gap-1">
+                <dt class="text-xs text-muted-foreground">
+                  {{ t('patientDetail.fields.gender') }}
+                </dt>
+                <dd class="text-sm">
+                  {{ t('patientDetail.genderOptions.' + patient.gender) }}
+                </dd>
+              </div>
+
+              <div class="flex flex-col gap-1">
+                <dt class="text-xs text-muted-foreground">
+                  {{ t('patientDetail.fields.bloodType') }}
+                </dt>
+                <dd class="font-mono text-sm">{{ patient.bloodType }}</dd>
+              </div>
+            </dl>
+          </section>
+
+          <!-- Contact & Address -->
+          <section class="grid grid-cols-1 gap-6 p-6 md:grid-cols-12">
+            <div class="flex flex-col gap-1 md:col-span-4">
+              <h2 class="text-base">{{ t('patientDetail.sections.contact.title') }}</h2>
+              <p class="text-sm text-muted-foreground">
+                {{ t('patientDetail.sections.contact.description') }}
+              </p>
+            </div>
+
+            <dl class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 md:col-span-8">
+              <div class="flex flex-col gap-1">
+                <dt class="text-xs text-muted-foreground">
+                  {{ t('patientDetail.fields.phone') }}
+                </dt>
+                <dd class="font-mono text-sm tabular-nums">{{ patient.phone }}</dd>
+              </div>
+
+              <div class="flex flex-col gap-1">
+                <dt class="text-xs text-muted-foreground">
+                  {{ t('patientDetail.fields.email') }}
+                </dt>
+                <dd class="text-sm">{{ patient.email }}</dd>
+              </div>
+
+              <div class="flex flex-col gap-1 sm:col-span-2">
+                <dt class="text-xs text-muted-foreground">
+                  {{ t('patientDetail.fields.address') }}
+                </dt>
+                <dd class="text-sm">{{ address() }}</dd>
+              </div>
+            </dl>
+          </section>
+
+          <!-- Employment & Insurance -->
+          <section class="grid grid-cols-1 gap-6 p-6 md:grid-cols-12">
+            <div class="flex flex-col gap-1 md:col-span-4">
+              <h2 class="text-base">{{ t('patientDetail.sections.employment.title') }}</h2>
+              <p class="text-sm text-muted-foreground">
+                {{ t('patientDetail.sections.employment.description') }}
+              </p>
+            </div>
+
+            <dl class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 md:col-span-8">
+              <div class="flex flex-col gap-1">
+                <dt class="text-xs text-muted-foreground">
+                  {{ t('patientDetail.fields.occupation') }}
+                </dt>
+                <dd class="text-sm">{{ patient.job }}</dd>
+              </div>
+
+              <div class="flex flex-col gap-1">
+                <dt class="text-xs text-muted-foreground">
+                  {{ t('patientDetail.fields.insurancePolicy') }}
+                </dt>
+                <dd class="font-mono text-sm tabular-nums">
+                  {{ patient.insurancePolicy || '—' }}
+                </dd>
+              </div>
+            </dl>
+          </section>
+        </div>
+
+        <!-- Appointments Tab (placeholder data) -->
+        <div hlmTabsContent="appointments" class="flex-1">
+          <div hlmTableContainer class="w-full bg-background">
+            <table hlmTable class="border-collapse text-left">
+              <thead hlmTHead>
+                <tr hlmTr class="border-b border-border hover:bg-transparent">
+                  <th hlmTh scope="col" class="h-auto px-6 py-2 text-xs">
+                    {{ t('patientDetail.placeholders.appointments.dateSlot') }}
+                  </th>
+                  <th hlmTh scope="col" class="h-auto px-4 py-2 text-xs">
+                    {{ t('patientDetail.placeholders.appointments.clinicianVisit') }}
+                  </th>
+                  <th hlmTh scope="col" class="h-auto px-4 py-2 text-xs">
+                    {{ t('patientDetail.placeholders.appointments.status') }}
+                  </th>
+                  <th hlmTh scope="col" class="h-auto px-6 py-2 text-right text-xs">
+                    {{ t('patientDetail.placeholders.appointments.action') }}
+                  </th>
+                </tr>
+              </thead>
+              <tbody hlmTBody class="divide-y divide-border">
+                @for (appointment of placeholderAppointments; track $index) {
+                  <tr hlmTr>
+                    <td hlmTd class="px-6 py-4 font-mono text-xs tabular-nums">
+                      {{ appointment.date }}
+                    </td>
+                    <td hlmTd class="px-4 py-4">
+                      <div class="flex flex-col">
+                        <span class="text-sm">{{ appointment.clinician }}</span>
+                        <span class="text-xs text-muted-foreground">{{ appointment.visit }}</span>
+                      </div>
+                    </td>
+                    <td hlmTd class="px-4 py-4">
+                      <span
+                        hlmBadge
+                        [variant]="appointment.statusVariant"
+                        role="status"
+                        class="rounded-sm text-xs"
+                      >
+                        {{ t(appointment.statusKey) }}
+                      </span>
+                    </td>
+                    <td hlmTd class="px-6 py-4 text-right">
+                      <button hlmBtn [variant]="appointment.actionVariant" size="sm" type="button">
+                        {{ t(appointment.actionKey) }}
+                      </button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Triage Vitals Tab (placeholder data) -->
+        <div hlmTabsContent="vitals" class="flex flex-1 flex-col">
+          <div
+            class="flex flex-wrap items-center justify-between gap-2 border-b border-border px-6 py-4"
+          >
+            <div class="flex flex-wrap items-baseline gap-2">
+              <h2 class="text-base">{{ t('patientDetail.placeholders.vitals.title') }}</h2>
+              <span class="text-xs text-muted-foreground">
+                {{ t('patientDetail.placeholders.vitals.recordedBy', { name: 'Sofia Morales' }) }}
+              </span>
+            </div>
+            <span class="font-mono text-xs text-muted-foreground tabular-nums">
+              17 Dec 2026 · 10:42
+            </span>
+          </div>
+
+          <dl
+            class="grid grid-cols-2 divide-x divide-y divide-border border-b border-border sm:grid-cols-4 sm:divide-y-0"
+          >
+            @for (vital of placeholderVitals; track vital.labelKey) {
+              <div class="flex flex-col gap-1 px-6 py-4">
+                <dt class="text-xs text-muted-foreground">{{ t(vital.labelKey) }}</dt>
+                <dd class="font-mono text-xl tabular-nums">{{ vital.value }}</dd>
+              </div>
+            }
+          </dl>
+        </div>
+      </hlm-tabs>
+    }
+  </section>
+</ng-container>

@@ -1,4 +1,6 @@
 {
+  "errorTitle": "We couldn't load this.",
+  "errorDescription": "Something went wrong on our end.",
   "validation": {
     "required": "This field is required.",
     "email": "Enter a valid email address.",
@@ -8,5 +10,8 @@
     "min": "Must be at least {{ min }}.",
     "max": "Must be at most {{ max }}.",
     "idnp": "IDNP must be exactly 13 digits."
+  },
+  "errors": {
+    "invalidInvite": "Invalid or expired invitation."
   }
 }

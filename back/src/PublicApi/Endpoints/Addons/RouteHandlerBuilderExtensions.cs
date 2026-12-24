@@ -1,5 +1,4 @@
-﻿using System.Security.Claims;
-using Domain.Enums;
+﻿using Domain.Enums;
 using FluentValidation;
 
 namespace PublicApi.Endpoints.Addons;
@@ -29,10 +28,9 @@ public static class RouteHandlerBuilderExtensions
             .AddEndpointFilter(
                 async (invocationContext, next) =>
                 {
-                    var validator =
-                        invocationContext.HttpContext.RequestServices.GetRequiredService<
-                            IValidator<TRequest>
-                        >();
+                    var validator = invocationContext.HttpContext.RequestServices.GetRequiredService<
+                        IValidator<TRequest>
+                    >();
                     var res = await validator.ValidateAsync(
                         invocationContext.GetArgument<TRequest>(argIndex),
                         invocationContext.HttpContext.RequestAborted

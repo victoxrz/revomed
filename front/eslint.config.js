@@ -22,7 +22,7 @@ module.exports = defineConfig([
       tseslint.configs.stylistic,
       angular.configs.tsRecommended,
     ],
-    processor: angular.processInlineTemplates,
+    processor: angular.createProcessor(),
     rules: {
       '@angular-eslint/directive-selector': [
         'error',
@@ -48,11 +48,11 @@ module.exports = defineConfig([
     rules: {},
   },
   {
-  files: ['src/**/*.ts'],
-  rules: { 'no-restricted-imports': ['error', { patterns: [envPattern] }] },
-},
-{
-  files: ['src/app/**/*.ts'],   // later block wins, so it must list both
-  rules: { 'no-restricted-imports': ['error', { patterns: [envPattern, apiPattern] }] },
-},
+    files: ['src/**/*.ts'],
+    rules: { 'no-restricted-imports': ['error', { patterns: [envPattern] }] },
+  },
+  {
+    files: ['src/app/**/*.ts'], // later block wins, so it must list both
+    rules: { 'no-restricted-imports': ['error', { patterns: [envPattern, apiPattern] }] },
+  }
 ]);

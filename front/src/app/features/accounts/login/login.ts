@@ -1,8 +1,10 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { LoginForm } from './login-form/login-form';
 import { GoogleButton } from '../../../core/google-button';
 import { AccountsLoginRequest, AccountsService } from '@api';
+import { parseApiError } from '@shared/api-error';
 
 @Component({
   selector: 'revomed-login',
@@ -28,13 +30,23 @@ export default class Login {
   protected login(body: AccountsLoginRequest) {
     this.http.accountsLogin({ body }).subscribe({
       next: () => this.onLoggedIn(),
+      error: (err: HttpErrorResponse) => this.handleError(err),
     });
   }
 
   protected loginWithGoogle(idToken: string) {
     this.http.accountsLoginGoogle({ body: { idToken } }).subscribe({
       next: () => this.onLoggedIn(),
+      error: (err: HttpErrorResponse) => this.handleError(err),
     });
+  }
+
+  private handleError(err: HttpErrorResponse) {
+    const { messageKey } = parseApiError(err);
+    if (messageKey) {
+      // TODO: toast this
+      console.warn('API error message key:', messageKey);
+    }
   }
 
   private onLoggedIn() {

@@ -13,7 +13,6 @@
     "register": "Register patient",
     "openRecord": "Open record"
   },
-  "errorTitle": "We couldn't load the patients",
   "empty": {
     "title": "No patients yet",
     "description": "Register a patient to start building the directory."
