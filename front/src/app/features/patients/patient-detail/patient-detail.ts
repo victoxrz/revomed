@@ -1,8 +1,13 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideAlertCircle, lucideArrowLeft, lucideUserPlus } from '@ng-icons/lucide';
+import {
+  lucideAlertCircle,
+  lucideArrowLeft,
+  lucideEllipsis,
+  lucideUserPlus,
+} from '@ng-icons/lucide';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { HlmAlertImports } from '@spartan-ng/helm/alert';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
@@ -10,9 +15,13 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
-import { PatientsService } from '@api';
-import { catchError, map, throwError } from 'rxjs';
+import { AccountStatus, PatientsService } from '@api';
+import { catchError, finalize, map, throwError } from 'rxjs';
 import { TopbarAction } from '../../../core/topbar/topbar-action';
+import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
+import { parseBirthday } from '@shared/birthday';
+import { TranslocoDatePipe } from '@jsverse/transloco-locale';
+import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 
 interface PlaceholderAppointment {
   date: string;
@@ -29,19 +38,29 @@ interface PlaceholderVital {
   value: string;
 }
 
+const STATUS_VARIANT = {
+  Active: 'success',
+  Created: 'secondary',
+  Invited: 'outline',
+  Suspended: 'destructive',
+} as const satisfies Record<AccountStatus, string>;
+
 @Component({
   selector: 'revomed-patient-detail',
   imports: [
     RouterLink,
     NgIcon,
     TranslocoDirective,
+    TranslocoDatePipe,
     TopbarAction,
     HlmAlertImports,
     HlmBadgeImports,
     HlmButtonImports,
     HlmSkeletonImports,
+    HlmDropdownMenuImports,
     HlmTableImports,
     HlmTabsImports,
+    HlmSpinnerImports,
   ],
   providers: [
     provideTranslocoScope({ scope: 'patients/patient-detail', alias: 'patientDetail' }),
@@ -49,6 +68,7 @@ interface PlaceholderVital {
       lucideAlertCircle,
       lucideArrowLeft,
       lucideUserPlus,
+      lucideEllipsis,
     }),
   ],
   host: { class: 'flex w-full flex-1 flex-col' },
@@ -161,52 +181,42 @@ export default class PatientDetail {
   });
 
   protected readonly birthday = computed(() => {
-    const value = this.data()?.birthday;
-    if (!value) return null;
-
-    const date = this.parseDate(value);
-    if (!date) return { formatted: value, age: null as number | null };
-
-    const lang = this.activeLang();
-    const locale = lang === 'en' ? 'en-GB' : lang;
-    const formatted = new Intl.DateTimeFormat(locale, {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-    }).format(date);
-
-    const today = new Date();
-    let age = today.getFullYear() - date.getFullYear();
-    const monthDiff = today.getMonth() - date.getMonth();
-    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < date.getDate())) {
-      age--;
-    }
-
-    return { formatted, age: Math.max(0, age) };
+    const value = this.patient()?.birthday;
+    return value ? parseBirthday(value) : null;
   });
 
-  private parseDate(value: string): Date | null {
-    const [year, month, day] = value.slice(0, 10).split('-').map(Number);
-    if (!year || !month || !day) return null;
+  readonly statusVariant = computed(() => STATUS_VARIANT[this.patient()?.status ?? 'Created']);
 
-    const date = new Date(year, month - 1, day);
-    if (
-      Number.isNaN(date.getTime()) ||
-      date.getFullYear() !== year ||
-      date.getMonth() !== month - 1 ||
-      date.getDate() !== day
-    ) {
-      return null;
-    }
-
-    return date;
-  }
-
+  // Loading state management
+  readonly loading = signal(false);
+  protected readonly isLoading = computed(() => this.resource.isLoading() || this.loading());
   protected retry() {
+    this.loading.set(true);
     this.resource.reload();
+    setTimeout(() => this.loading.set(false), 300);
   }
 
-  protected isLoading() {
-    return this.resource.isLoading();
+  // Invite state management
+  private readonly inviting = signal(false);
+  private readonly inviteDelay = signal(false);
+  protected readonly isInviting = computed(() => this.inviting() || this.inviteDelay());
+
+  protected sendInvite() {
+    this.inviting.set(true);
+    this.inviteDelay.set(true);
+    setTimeout(() => this.inviteDelay.set(false), 3000);
+
+    this.patientsService
+      .patientsInvite({ id: Number(this.patientId()) })
+      .pipe(finalize(() => this.inviting.set(false)))
+      .subscribe({
+        next: () => {
+          this.resource.reload();
+          // success toast
+        },
+        error: () => {
+          // error toast
+        },
+      });
   }
 }

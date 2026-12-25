@@ -24,8 +24,17 @@
               <p>{{ error() }}</p>
             </div>
             <div>
-              <button hlmBtn variant="destructive" type="button" (click)="retry()">
-                {{ t('patientList.actions.retry') }}
+              <button
+                hlmBtn
+                variant="destructive"
+                type="button"
+                (click)="retry()"
+                [disabled]="isLoading()"
+              >
+                @if (isLoading()) {
+                  <hlm-spinner data-icon="inline-start" />
+                }
+                {{ t('tryAgain') }}
               </button>
             </div>
           </div>

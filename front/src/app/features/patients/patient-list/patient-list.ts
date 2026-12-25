@@ -13,6 +13,7 @@ import { catchError, tap, throwError } from 'rxjs';
 import { HlmNumberedPagination } from '@spartan-ng/helm/pagination';
 import { HlmAlertImports } from '@spartan-ng/helm/alert';
 import { TopbarAction } from '../../../core/topbar/topbar-action';
+import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 
 @Component({
   selector: 'revomed-patient-list',
@@ -26,6 +27,7 @@ import { TopbarAction } from '../../../core/topbar/topbar-action';
     HlmAlertImports,
     HlmSkeletonImports,
     HlmTableImports,
+    HlmSpinnerImports,
     HlmNumberedPagination,
   ],
   providers: [
@@ -89,11 +91,12 @@ export default class PatientList {
     Array.from({ length: this.pageSize() }, (_, i) => i),
   );
 
+  // Loading state management
+  readonly loading = signal(false);
+  protected readonly isLoading = computed(() => this.resource.isLoading() || this.loading());
   protected retry() {
+    this.loading.set(true);
     this.resource.reload();
-  }
-
-  protected isLoading() {
-    return this.resource.isLoading();
+    setTimeout(() => this.loading.set(false), 300);
   }
 }

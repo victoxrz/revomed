@@ -10,5 +10,9 @@
     "min": "Trebuie să fie cel puțin {{ min }}.",
     "max": "Trebuie să fie cel mult {{ max }}.",
     "idnp": "IDNP-ul trebuie să fie format din 13 cifre."
+  },
+  "tryAgain": "Încearcă din nou",
+  "errors": {
+    "invalidInvite": "Invitație invalidă sau expirată."
   }
 }

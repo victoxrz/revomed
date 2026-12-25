@@ -11,6 +11,7 @@
     "max": "Must be at most {{ max }}.",
     "idnp": "IDNP must be exactly 13 digits."
   },
+  "tryAgain": "Try again",
   "errors": {
     "invalidInvite": "Invalid or expired invitation."
   }

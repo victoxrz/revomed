@@ -34,11 +34,8 @@ module.exports = defineConfig([
       ],
       '@angular-eslint/component-selector': [
         'error',
-        {
-          type: 'element',
-          prefix: 'revomed',
-          style: 'kebab-case',
-        },
+        { type: 'element', prefix: 'revomed', style: 'kebab-case' },
+        { type: 'attribute', prefix: 'revomed', style: 'camelCase' },
       ],
     },
   },
@@ -54,5 +51,5 @@ module.exports = defineConfig([
   {
     files: ['src/app/**/*.ts'], // later block wins, so it must list both
     rules: { 'no-restricted-imports': ['error', { patterns: [envPattern, apiPattern] }] },
-  }
+  },
 ]);

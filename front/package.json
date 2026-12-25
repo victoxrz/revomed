@@ -24,6 +24,7 @@
     "@angular/platform-browser": "^22.3.2",
     "@angular/router": "^22.3.2",
     "@jsverse/transloco": "9.0.0-alpha.7",
+    "@jsverse/transloco-locale": "9.0.0-alpha.7",
     "@ng-icons/core": "36.2.0",
     "@ng-icons/lucide": "36.2.0",
     "@spartan-ng/brain": "^1.11.3",

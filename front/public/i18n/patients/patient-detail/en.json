@@ -1,11 +1,20 @@
 {
   "label": "Patient record",
   "back": "Patients",
-  "portalActive": "Portal active",
+  "accountStatus": {
+    "Active": "Active",
+    "Created": "Created",
+    "Invited": "Invited",
+    "Suspended": "Suspended"
+  },
+  "invite": {
+    "message": "{{name}} hasn't been invited yet. Send an invite to give them access to their account.",
+    "send": "Send invite",
+    "resend": "Resend invite"
+  },
   "patientId": "ID #{{ id }}",
   "notFound": "Patient not found.",
   "actions": {
-    "retry": "Try again",
     "register": "Register patient",
     "edit": "Edit record",
     "book": "Book appointment"

@@ -1,11 +1,20 @@
 {
   "label": "Fișa pacientului",
   "back": "Pacienți",
-  "portalActive": "Portal activ",
+  "accountStatus": {
+    "Active": "Activ",
+    "Created": "Creat",
+    "Invited": "Invitat",
+    "Suspended": "Oprit"
+  },
+  "invite": {
+    "message": "{{name}} nu a fost invitat încă. Trimiteți o invitație pentru a-i oferi acces la contul său.",
+    "send": "Trimite invitația",
+    "resend": "Retrimite invitația"
+  },
   "patientId": "ID #{{ id }}",
   "notFound": "Pacientul nu a fost găsit.",
   "actions": {
-    "retry": "Încearcă din nou",
     "register": "Înregistrează pacient",
     "edit": "Editează fișa",
     "book": "Programează consultație"

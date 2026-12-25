@@ -6,7 +6,14 @@
     </a>
   </ng-template>
 
-  <section class="flex flex-1 flex-col" [attr.aria-label]="t('patientDetail.label')">
+  <!-- null while loading, so every value below falls back to its skeleton -->
+  @let p = isLoading() ? null : patient();
+
+  <section
+    class="flex flex-1 flex-col"
+    [attr.aria-label]="t('patientDetail.label')"
+    [attr.aria-busy]="isLoading()"
+  >
     <!-- Contextual Patient Record Header -->
     <div class="flex flex-col items-start gap-4 px-6 py-4">
       <a hlmBtn variant="link" routerLink="/patients" class="h-auto p-0 gap-1">
@@ -14,75 +21,94 @@
         {{ t('patientDetail.back') }}
       </a>
 
-      <div class="flex w-full flex-wrap items-center justify-between gap-4">
-        @if (patient(); as patient) {
-          <div class="flex flex-wrap items-baseline gap-3">
-            <h1 class="text-xl">{{ displayName() }}</h1>
-            <span class="font-mono text-xs text-muted-foreground tabular-nums">
-              {{ t('patientDetail.patientId', { id: patient.id }) }}
-            </span>
-            <span hlmBadge variant="success" role="status" class="rounded-sm text-xs">
-              {{ t('patientDetail.portalActive') }}
-            </span>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <button hlmBtn variant="outline" type="button">
-              {{ t('patientDetail.actions.edit') }}
-            </button>
-            <button hlmBtn type="button">
-              {{ t('patientDetail.actions.book') }}
-            </button>
-          </div>
-        } @else if (isLoading()) {
-          <div class="flex items-center gap-3">
-            <div hlmSkeleton class="h-6 w-40"></div>
-            <div hlmSkeleton class="h-4 w-20"></div>
-          </div>
-        }
-      </div>
-    </div>
-
-    @if (error()) {
-      <div class="px-6 pt-6">
+      @if (error()) {
         <hlm-alert variant="destructive">
           <ng-icon name="lucideAlertCircle" />
-          <div
-            hlmAlertDescription
-            class="col-start-2 flex flex-wrap items-center justify-between gap-2"
-          >
+          <div hlmAlertDescription class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h4 hlmAlertTitle>{{ t('errorTitle') }}</h4>
               <p>{{ error() }}</p>
             </div>
-            <div>
-              <button hlmBtn variant="destructive" type="button" (click)="retry()">
-                {{ t('patientDetail.actions.retry') }}
-              </button>
-            </div>
+            <button
+              hlmBtn
+              variant="destructive"
+              type="button"
+              [disabled]="isLoading()"
+              (click)="retry()"
+            >
+              @if (isLoading()) {
+                <hlm-spinner data-icon="inline-start" />
+              }
+              {{ t('tryAgain') }}
+            </button>
           </div>
         </hlm-alert>
-      </div>
-    } @else if (isLoading()) {
-      <div class="flex flex-1 flex-col divide-y divide-border">
-        @for (section of [1, 2, 3]; track section) {
-          <section class="grid grid-cols-1 gap-6 p-6 md:grid-cols-12">
-            <div class="flex flex-col gap-2 md:col-span-4">
-              <div hlmSkeleton class="h-5 w-40"></div>
-              <div hlmSkeleton class="h-4 w-56"></div>
-            </div>
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:col-span-8">
-              @for (field of [1, 2, 3, 4]; track field) {
-                <div class="flex flex-col gap-2">
-                  <div hlmSkeleton class="h-3 w-20"></div>
-                  <div hlmSkeleton class="h-5 w-36"></div>
-                </div>
+      } @else if (isLoading() || p) {
+        <div class="flex w-full flex-col gap-4">
+          <div class="flex w-full flex-wrap items-center justify-between gap-4">
+            <div class="flex flex-wrap items-baseline gap-3">
+              @if (p) {
+                <h1 class="text-xl">{{ displayName() }}</h1>
+                <span class="font-mono text-xs text-muted-foreground tabular-nums">
+                  {{ t('patientDetail.patientId', { id: p.id }) }}
+                </span>
+                <span hlmBadge [variant]="statusVariant()" role="status" class="rounded-sm text-xs">
+                  {{ t('patientDetail.accountStatus.' + p.status) }}
+                </span>
+              } @else {
+                <div hlmSkeleton class="h-7 w-40"></div>
+                <div hlmSkeleton class="h-4 w-20"></div>
+                <div hlmSkeleton class="h-5 w-20"></div>
               }
             </div>
-          </section>
-        }
-      </div>
-    } @else if (patient(); as patient) {
+
+            <div class="ml-auto flex flex-wrap items-center gap-2">
+              <button hlmBtn>
+                {{ t('patientDetail.actions.book') }}
+              </button>
+              <button hlmBtn variant="outline" [hlmDropdownMenuTrigger]="menu" align="end">
+                <ng-icon name="lucideEllipsis" />
+              </button>
+
+              <ng-template #menu>
+                <hlm-dropdown-menu>
+                  <hlm-dropdown-menu-group>
+                    <button hlmDropdownMenuItem>{{ t('patientDetail.actions.edit') }}</button>
+                    <button hlmDropdownMenuItem [disabled]="inviting()" (click)="sendInvite()">
+                      {{ t('patientDetail.invite.resend') }}
+                    </button>
+                  </hlm-dropdown-menu-group>
+                </hlm-dropdown-menu>
+              </ng-template>
+            </div>
+          </div>
+
+          @if (p?.status === 'Created') {
+            <hlm-alert>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <p hlmAlertDescription>
+                  {{ t('patientDetail.invite.message', { name: p?.firstName }) }}
+                </p>
+                <button
+                  hlmBtn
+                  size="sm"
+                  variant="outline"
+                  [disabled]="isInviting()"
+                  (click)="sendInvite()"
+                >
+                  @if (isInviting()) {
+                    <hlm-spinner data-icon="inline-start" />
+                  }
+                  {{ t('patientDetail.invite.send') }}
+                </button>
+              </div>
+            </hlm-alert>
+          }
+        </div>
+      }
+    </div>
+
+    @if (!error() && (isLoading() || p)) {
       <hlm-tabs tab="profile" class="flex flex-1 flex-col gap-0">
         <!-- Tabs Navigation -->
         <div class="border-b border-border px-6">
@@ -90,10 +116,10 @@
             <button hlmTabsTrigger="profile">
               {{ t('patientDetail.tabs.profile') }}
             </button>
-            <button hlmTabsTrigger="appointments">
+            <button hlmTabsTrigger="appointments" [disabled]="!p">
               {{ t('patientDetail.tabs.appointments', { count: placeholderAppointments.length }) }}
             </button>
-            <button hlmTabsTrigger="vitals">
+            <button hlmTabsTrigger="vitals" [disabled]="!p">
               {{ t('patientDetail.tabs.vitals') }}
             </button>
           </hlm-tabs-list>
@@ -105,9 +131,6 @@
           <section class="grid grid-cols-1 gap-6 p-6 md:grid-cols-12">
             <div class="flex flex-col gap-1 md:col-span-4">
               <h2 class="text-base">{{ t('patientDetail.sections.identity.title') }}</h2>
-              <p class="text-sm text-muted-foreground">
-                {{ t('patientDetail.sections.identity.description') }}
-              </p>
             </div>
 
             <dl class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 md:col-span-8">
@@ -115,14 +138,24 @@
                 <dt class="text-xs text-muted-foreground">
                   {{ t('patientDetail.fields.fullName') }}
                 </dt>
-                <dd class="text-sm">{{ fullLegalName() }}</dd>
+                <dd class="text-sm">
+                  @if (p) {
+                    {{ fullLegalName() }}
+                  } @else {
+                    <div hlmSkeleton class="h-5 w-56"></div>
+                  }
+                </dd>
               </div>
 
               <div class="flex flex-col gap-1">
-                <dt class="text-xs text-muted-foreground">
-                  {{ t('patientDetail.fields.idnp') }}
-                </dt>
-                <dd class="font-mono text-sm tabular-nums">{{ patient.idnp }}</dd>
+                <dt class="text-xs text-muted-foreground">{{ t('patientDetail.fields.idnp') }}</dt>
+                <dd class="font-mono text-sm tabular-nums">
+                  @if (p) {
+                    {{ p.idnp }}
+                  } @else {
+                    <div hlmSkeleton class="h-5 w-32"></div>
+                  }
+                </dd>
               </div>
 
               <div class="flex flex-col gap-1">
@@ -130,11 +163,13 @@
                   {{ t('patientDetail.fields.birthday') }}
                 </dt>
                 <dd class="font-mono text-sm tabular-nums">
-                  @if (birthday(); as birthday) {
-                    {{ birthday.formatted }}
-                    @if (birthday.age !== null) {
-                      ({{ birthday.age }})
-                    }
+                  @if (!p) {
+                    <div hlmSkeleton class="h-5 w-32"></div>
+                  } @else if (birthday(); as b) {
+                    {{
+                      b.date | translocoDate: { day: '2-digit', month: 'short', year: 'numeric' }
+                    }}
+                    ({{ b.age }})
                   } @else {
                     —
                   }
@@ -146,7 +181,11 @@
                   {{ t('patientDetail.fields.gender') }}
                 </dt>
                 <dd class="text-sm">
-                  {{ t('patientDetail.genderOptions.' + patient.gender) }}
+                  @if (p) {
+                    {{ t('patientDetail.genderOptions.' + p.gender) }}
+                  } @else {
+                    <div hlmSkeleton class="h-5 w-16"></div>
+                  }
                 </dd>
               </div>
 
@@ -154,7 +193,13 @@
                 <dt class="text-xs text-muted-foreground">
                   {{ t('patientDetail.fields.bloodType') }}
                 </dt>
-                <dd class="font-mono text-sm">{{ patient.bloodType }}</dd>
+                <dd class="font-mono text-sm">
+                  @if (p) {
+                    {{ p.bloodType }}
+                  } @else {
+                    <div hlmSkeleton class="h-5 w-10"></div>
+                  }
+                </dd>
               </div>
             </dl>
           </section>
@@ -163,31 +208,42 @@
           <section class="grid grid-cols-1 gap-6 p-6 md:grid-cols-12">
             <div class="flex flex-col gap-1 md:col-span-4">
               <h2 class="text-base">{{ t('patientDetail.sections.contact.title') }}</h2>
-              <p class="text-sm text-muted-foreground">
-                {{ t('patientDetail.sections.contact.description') }}
-              </p>
             </div>
 
             <dl class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 md:col-span-8">
               <div class="flex flex-col gap-1">
-                <dt class="text-xs text-muted-foreground">
-                  {{ t('patientDetail.fields.phone') }}
-                </dt>
-                <dd class="font-mono text-sm tabular-nums">{{ patient.phone }}</dd>
+                <dt class="text-xs text-muted-foreground">{{ t('patientDetail.fields.phone') }}</dt>
+                <dd class="font-mono text-sm tabular-nums">
+                  @if (p) {
+                    {{ p.phone }}
+                  } @else {
+                    <div hlmSkeleton class="h-5 w-32"></div>
+                  }
+                </dd>
               </div>
 
               <div class="flex flex-col gap-1">
-                <dt class="text-xs text-muted-foreground">
-                  {{ t('patientDetail.fields.email') }}
-                </dt>
-                <dd class="text-sm">{{ patient.email }}</dd>
+                <dt class="text-xs text-muted-foreground">{{ t('patientDetail.fields.email') }}</dt>
+                <dd class="text-sm">
+                  @if (p) {
+                    {{ p.email }}
+                  } @else {
+                    <div hlmSkeleton class="h-5 w-44"></div>
+                  }
+                </dd>
               </div>
 
               <div class="flex flex-col gap-1 sm:col-span-2">
                 <dt class="text-xs text-muted-foreground">
                   {{ t('patientDetail.fields.address') }}
                 </dt>
-                <dd class="text-sm">{{ address() }}</dd>
+                <dd class="text-sm">
+                  @if (p) {
+                    {{ address() }}
+                  } @else {
+                    <div hlmSkeleton class="h-5 w-64 max-w-full"></div>
+                  }
+                </dd>
               </div>
             </dl>
           </section>
@@ -196,9 +252,6 @@
           <section class="grid grid-cols-1 gap-6 p-6 md:grid-cols-12">
             <div class="flex flex-col gap-1 md:col-span-4">
               <h2 class="text-base">{{ t('patientDetail.sections.employment.title') }}</h2>
-              <p class="text-sm text-muted-foreground">
-                {{ t('patientDetail.sections.employment.description') }}
-              </p>
             </div>
 
             <dl class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 md:col-span-8">
@@ -206,7 +259,13 @@
                 <dt class="text-xs text-muted-foreground">
                   {{ t('patientDetail.fields.occupation') }}
                 </dt>
-                <dd class="text-sm">{{ patient.job }}</dd>
+                <dd class="text-sm">
+                  @if (p) {
+                    {{ p.job }}
+                  } @else {
+                    <div hlmSkeleton class="h-5 w-28"></div>
+                  }
+                </dd>
               </div>
 
               <div class="flex flex-col gap-1">
@@ -214,7 +273,11 @@
                   {{ t('patientDetail.fields.insurancePolicy') }}
                 </dt>
                 <dd class="font-mono text-sm tabular-nums">
-                  {{ patient.insurancePolicy || '—' }}
+                  @if (p) {
+                    {{ p.insurancePolicy || '—' }}
+                  } @else {
+                    <div hlmSkeleton class="h-5 w-36"></div>
+                  }
                 </dd>
               </div>
             </dl>
