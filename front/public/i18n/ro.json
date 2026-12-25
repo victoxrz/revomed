@@ -1,6 +1,4 @@
 {
-  "errorTitle": "Nu am putut încărca.",
-  "errorDescription": "Ceva a mers greșit la noi.",
   "validation": {
     "required": "Acest câmp este obligatoriu.",
     "email": "Introduceți o adresă de email validă.",
@@ -9,10 +7,17 @@
     "maxlength": "Trebuie să conțină cel mult {{ requiredLength }} caractere.",
     "min": "Trebuie să fie cel puțin {{ min }}.",
     "max": "Trebuie să fie cel mult {{ max }}.",
+    "passwordMismatch": "Parolele nu se potrivesc.",
     "idnp": "IDNP-ul trebuie să fie format din 13 cifre."
   },
   "tryAgain": "Încearcă din nou",
   "errors": {
-    "invalidInvite": "Invitație invalidă sau expirată."
+    "failedLoad": "Nu am putut încărca această pagină.",
+    "default": "Ceva a mers greșit la noi.",
+    "invalidInvite": "Invitație invalidă sau expirată.",
+    "invalidPassword": "Parolă invalidă.",
+    "invalidCredentials": "Email sau parolă greșită.",
+    "network": "Nu am putut contacta serverul. Verificați conexiunea și încercați din nou.",
+    "patientNotFound": "Pacientul nu a fost găsit."
   }
 }

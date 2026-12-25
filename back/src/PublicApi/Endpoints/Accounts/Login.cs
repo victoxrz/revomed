@@ -31,13 +31,14 @@ public class Login : BaseEndpoint
         IPasswordHasher<Account> passwordHasher
     )
     {
+        var invalid = Problems.Unauthorized("invalidCredentials", "Invalid email or password.");
         var account = await userManager.FindByEmailAsync(request.Email);
 
         // Accounts that accepted their invitation through Google have no password hash.
         // Passing them to PasswordSignInAsync would count the attempt as a lockout
         // failure, and the resulting lockout also blocks Google sign-in.
         if (account is null || !await userManager.HasPasswordAsync(account))
-            return Problems.Unauthorized("Invalid email or password.");
+            return invalid;
 
         var result = await signInManager.PasswordSignInAsync(
             account,
@@ -52,8 +53,6 @@ public class Login : BaseEndpoint
             // by redirecting to a separate endpoint
         }
 
-        return result.Succeeded
-            ? TypedResults.Ok()
-            : Problems.Unauthorized("Invalid email or password.");
+        return result.Succeeded ? TypedResults.Ok() : invalid;
     }
 }

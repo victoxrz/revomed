@@ -29,7 +29,7 @@ public class Get : BaseEndpoint
     );
 
     public override RouteHandlerBuilder Configure(IEndpointRouteBuilder app) =>
-        app.MapGet(Tag.ToLower() + "/{id}", HandleAsync).RequireRoles(UserRole.Medic, UserRole.Assistant);
+        app.MapGet(Tag.ToLower() + "/{id:int}", HandleAsync).RequireRoles(UserRole.Medic, UserRole.Assistant);
 
     public async Task<Results<ProblemHttpResult, Ok<GetResponse>>> HandleAsync(
         [FromRoute] int id,
@@ -65,6 +65,6 @@ public class Get : BaseEndpoint
             )
             .SingleOrDefaultAsync(ct);
 
-        return response is null ? Problems.NotFound() : TypedResults.Ok(response);
+        return response is null ? Problems.NotFound("patientNotFound") : TypedResults.Ok(response);
     }
 }

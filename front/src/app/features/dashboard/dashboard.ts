@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideUserPlus } from '@ng-icons/lucide';
-import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
@@ -25,7 +25,7 @@ import { TopbarAction } from '../../core/topbar/topbar-action';
     HlmTableImports,
     HlmTabsImports,
   ],
-  providers: [provideTranslocoScope('layout'), provideIcons({ lucideUserPlus })],
+  providers: [provideIcons({ lucideUserPlus })],
   host: { class: 'flex w-full flex-1 flex-col' },
   templateUrl: './dashboard.html',
 })

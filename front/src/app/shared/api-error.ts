@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 
 interface ApiError {
-  messageKey?: string;
+  messageKey: string | null;
 }
 
 function parseBody(raw: unknown): ApiError | null {
@@ -20,10 +20,10 @@ function parseBody(raw: unknown): ApiError | null {
 // TODO: backend might return an message key
 // (used as translation key) to describe the details field
 export function parseApiError(response: HttpErrorResponse): ApiError {
-  if (response.status === 0) return { messageKey: 'errorNetwork' };
+  if (response.status === 0) return { messageKey: 'errors.network' };
 
   const body = parseBody(response.error);
   return {
-    messageKey: body?.messageKey ?? 'errorDescription',
+    messageKey: 'errors.' + (body?.messageKey ?? 'default'),
   };
 }

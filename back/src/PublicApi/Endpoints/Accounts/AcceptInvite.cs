@@ -1,19 +1,16 @@
-using System.Buffers.Text;
-using System.Text;
 using Domain.Enums;
 using FluentValidation;
 using Infrastructure.Identity;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.WebUtilities;
 using PublicApi.Endpoints.Addons;
 
 namespace PublicApi.Endpoints.Accounts;
 
 public class AcceptInvite : BaseEndpoint
 {
-    public record AcceptInvitationRequest(int UserId, string Token, string Password);
+    public record AcceptInvitationRequest(int UserId, string Token, string Password, string ConfirmPassword);
 
     public class AcceptInvitationRequestValidator : AbstractValidator<AcceptInvitationRequest>
     {
@@ -21,7 +18,8 @@ public class AcceptInvite : BaseEndpoint
         {
             RuleFor(x => x.UserId).GreaterThan(0);
             RuleFor(x => x.Token).NotEmpty();
-            RuleFor(x => x.Password).NotEmpty().MinimumLength(8);
+            RuleFor(x => x.Password).NotEmpty().MaximumLength(100);
+            RuleFor(x => x.ConfirmPassword).Equal(x => x.Password);
         }
     }
 
@@ -30,12 +28,12 @@ public class AcceptInvite : BaseEndpoint
             .WithValidation<AcceptInvitationRequest>()
             .AllowAnonymous();
 
-    private async Task<Results<Ok, ProblemHttpResult>> HandleAsync(
+    private async Task<Results<Ok, ProblemHttpResult, ValidationProblem>> HandleAsync(
         [FromBody] AcceptInvitationRequest request,
         UserManager<Account> userManager
     )
     {
-        var invalid = Problems.BadRequest("Invalid or expired invitation.");
+        var invalid = Problems.BadRequest("invalidInvite", "Invalid or expired invitation.");
 
         var account = await userManager.FindByIdAsync(request.UserId.ToString());
         if (account is null || account.Status != AccountStatus.Invited)
@@ -53,8 +51,11 @@ public class AcceptInvite : BaseEndpoint
 
         var result = await userManager.AddPasswordAsync(account, request.Password);
         if (!result.Succeeded)
-            return Problems.BadRequest(
-                string.Join(" ", result.Errors.Select(e => e.Description))
+            return TypedResults.ValidationProblem(
+                result
+                    .Errors.GroupBy(e => e.Code)
+                    .ToDictionary(g => g.Key, g => g.Select(e => e.Description).ToArray()),
+                extensions: new Dictionary<string, object?> { ["messageKey"] = "invalidPassword" }
             );
 
         return TypedResults.Ok();

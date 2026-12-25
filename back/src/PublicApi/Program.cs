@@ -65,14 +65,7 @@ public sealed class Program
 
         builder.Services.AddEndpoints(Assembly.GetExecutingAssembly());
 
-        builder.Services.AddProblemDetails(options =>
-        {
-            options.CustomizeProblemDetails = context =>
-            {
-                context.ProblemDetails.Instance ??= context.HttpContext.Request.Path.Value;
-                context.ProblemDetails.Extensions["traceId"] = context.HttpContext.TraceIdentifier;
-            };
-        });
+        builder.Services.AddProblemDetails();
 
         builder
             .Services.AddDataProtection()

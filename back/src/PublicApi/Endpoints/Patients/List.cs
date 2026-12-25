@@ -26,9 +26,11 @@ public class List : BaseEndpoint
     }
 
     public override RouteHandlerBuilder Configure(IEndpointRouteBuilder app) =>
-        app.MapGet(Tag.ToLower(), HandleAsync).RequireRoles(UserRole.Medic, UserRole.Admin);
+        app.MapGet(Tag.ToLower(), HandleAsync)
+            .WithValidation<ListRequest>()
+            .RequireRoles(UserRole.Medic, UserRole.Admin);
 
-    private async Task<Results<ProblemHttpResult, Ok<ListResponse>>> HandleAsync(
+    private async Task<Ok<ListResponse>> HandleAsync(
         [AsParameters] ListRequest request,
         PostgresDbContext db,
         CancellationToken ct

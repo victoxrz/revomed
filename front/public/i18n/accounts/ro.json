@@ -1,0 +1,15 @@
+{
+  "or": "sau",
+  "login": {
+    "title": "Conectare",
+    "email": "Email",
+    "password": "Parolă",
+    "submit": "Conectare"
+  },
+  "acceptInvite": {
+    "title": "Acceptă invitația",
+    "setPassword": "Setează parola",
+    "confirmPassword": "Confirmă parola",
+    "submit": "Acceptă invitația"
+  }
+}

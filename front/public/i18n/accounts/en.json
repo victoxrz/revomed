@@ -1,0 +1,15 @@
+{
+  "or": "or",
+  "login": {
+    "title": "Sign in",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in"
+  },
+  "acceptInvite": {
+    "title": "Accept invitation",
+    "setPassword": "Set Password",
+    "confirmPassword": "Confirm Password",
+    "submit": "Accept invitation"
+  }
+}

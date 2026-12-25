@@ -4,10 +4,20 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { AccountsLoginRequest } from '@api';
+import { FieldError } from '@shared/field-error/field-error';
+import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 
 @Component({
   selector: 'revomed-login-form',
-  imports: [ReactiveFormsModule, HlmButtonImports, HlmInputImports, HlmFieldImports],
+  imports: [
+    ReactiveFormsModule,
+    TranslocoDirective,
+    HlmButtonImports,
+    HlmInputImports,
+    HlmFieldImports,
+    FieldError,
+  ],
+  providers: [provideTranslocoScope({ scope: 'accounts', alias: 'accounts' })],
   templateUrl: './login-form.html',
 })
 export class LoginForm {
@@ -17,9 +27,6 @@ export class LoginForm {
     email: ['', [Validators.required, Validators.email]],
     password: ['', Validators.required],
   });
-
-  protected readonly email = this.loginForm.controls.email;
-  protected readonly password = this.loginForm.controls.password;
 
   protected onSubmit() {
     if (this.loginForm.invalid) {

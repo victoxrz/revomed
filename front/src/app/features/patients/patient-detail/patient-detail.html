@@ -21,13 +21,13 @@
         {{ t('patientDetail.back') }}
       </a>
 
-      @if (error()) {
+      @if (error(); as error) {
         <hlm-alert variant="destructive">
           <ng-icon name="lucideAlertCircle" />
           <div hlmAlertDescription class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h4 hlmAlertTitle>{{ t('errorTitle') }}</h4>
-              <p>{{ error() }}</p>
+              <h4 hlmAlertTitle>{{ t('errors.failedLoad') }}</h4>
+              <p>{{ t(error) }}</p>
             </div>
             <button
               hlmBtn

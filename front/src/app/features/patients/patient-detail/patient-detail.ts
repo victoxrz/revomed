@@ -1,6 +1,6 @@
-import { Component, computed, inject, signal } from '@angular/core';
-import { rxResource, toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Component, computed, inject, input, numberAttribute, signal } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideAlertCircle,
@@ -8,7 +8,7 @@ import {
   lucideEllipsis,
   lucideUserPlus,
 } from '@ng-icons/lucide';
-import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmAlertImports } from '@spartan-ng/helm/alert';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -16,12 +16,15 @@ import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 import { AccountStatus, PatientsService } from '@api';
-import { catchError, finalize, map, throwError } from 'rxjs';
+import { finalize } from 'rxjs';
 import { TopbarAction } from '../../../core/topbar/topbar-action';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { parseBirthday } from '@shared/birthday';
 import { TranslocoDatePipe } from '@jsverse/transloco-locale';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
+import { toast } from '@spartan-ng/brain/sonner';
+import { HttpErrorResponse } from '@angular/common/http';
+import { parseApiError } from '@shared/api-error';
 
 interface PlaceholderAppointment {
   date: string;
@@ -75,8 +78,6 @@ const STATUS_VARIANT = {
   templateUrl: './patient-detail.html',
 })
 export default class PatientDetail {
-  private readonly route = inject(ActivatedRoute);
-  private readonly transloco = inject(TranslocoService);
   private readonly patientsService = inject(PatientsService);
 
   protected readonly placeholderAppointments: PlaceholderAppointment[] = [
@@ -120,27 +121,11 @@ export default class PatientDetail {
     { labelKey: 'patientDetail.placeholders.vitals.waist', value: '78.0 cm' },
   ];
 
-  private readonly activeLang = toSignal(this.transloco.langChanges$, {
-    initialValue: this.transloco.getActiveLang(),
-  });
-
-  protected readonly patientId = toSignal(
-    this.route.paramMap.pipe(map((params) => params.get('id') ?? '')),
-    { initialValue: this.route.snapshot.paramMap.get('id') ?? '' },
-  );
+  readonly id = input.required({ transform: numberAttribute });
 
   private readonly resource = rxResource({
-    params: () => ({ id: this.patientId() }),
-    stream: ({ params: { id } }) => {
-      const patientId = Number(id);
-      if (!Number.isInteger(patientId) || patientId <= 0) {
-        return throwError(() => new Error(this.transloco.translate('patientDetail.notFound')));
-      }
-
-      return this.patientsService
-        .patientsGet({ id: patientId })
-        .pipe(catchError(() => throwError(() => new Error(''))));
-    },
+    params: () => ({ id: this.id() }),
+    stream: ({ params: { id } }) => this.patientsService.patientsGet({ id }),
   });
 
   private readonly data = computed(() =>
@@ -149,9 +134,7 @@ export default class PatientDetail {
 
   protected readonly error = computed(() => {
     const error = this.resource.error();
-    if (!error) return null;
-    this.activeLang();
-    return error.message || this.transloco.translate('errorDescription');
+    return error ? parseApiError(error as HttpErrorResponse).messageKey : null;
   });
   protected readonly patient = computed(() => this.data());
 
@@ -207,15 +190,16 @@ export default class PatientDetail {
     setTimeout(() => this.inviteDelay.set(false), 3000);
 
     this.patientsService
-      .patientsInvite({ id: Number(this.patientId()) })
+      .patientsInvite({ id: this.id() })
       .pipe(finalize(() => this.inviting.set(false)))
       .subscribe({
-        next: () => {
+        next: (response) => {
           this.resource.reload();
-          // success toast
+          // success toast, temporary like this:
+          toast.success(response.acceptanceLink);
         },
         error: () => {
-          // error toast
+          // error toast, ignoring the error for now
         },
       });
   }

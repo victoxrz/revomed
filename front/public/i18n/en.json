@@ -1,6 +1,4 @@
 {
-  "errorTitle": "We couldn't load this.",
-  "errorDescription": "Something went wrong on our end.",
   "validation": {
     "required": "This field is required.",
     "email": "Enter a valid email address.",
@@ -9,10 +7,17 @@
     "maxlength": "Must be at most {{ requiredLength }} characters.",
     "min": "Must be at least {{ min }}.",
     "max": "Must be at most {{ max }}.",
+    "passwordMismatch": "Passwords do not match.",
     "idnp": "IDNP must be exactly 13 digits."
   },
   "tryAgain": "Try again",
   "errors": {
-    "invalidInvite": "Invalid or expired invitation."
+    "failedLoad": "We couldn't load this.",
+    "default": "Something went wrong on our end.",
+    "invalidInvite": "Invalid or expired invitation.",
+    "invalidCredentials": "Invalid email or password.",
+    "invalidPassword": "Invalid password.",
+    "network": "Couldn't reach the server. Check your connection and try again.",
+    "patientNotFound": "Patient not found."
   }
 }
