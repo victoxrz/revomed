@@ -16,7 +16,7 @@ import { Topbar } from '../topbar/topbar';
 import { NAV_ITEMS } from './nav-items';
 
 @Component({
-  selector: 'revomed-layout',
+  selector: 'revomed-dashboard-layout',
   imports: [
     RouterOutlet,
     RouterLink,
@@ -28,7 +28,7 @@ import { NAV_ITEMS } from './nav-items';
     HlmSidebarImports,
   ],
   providers: [
-    provideTranslocoScope('layout'),
+    provideTranslocoScope({ scope: 'dashboard-layout', alias: 'layout' }),
     provideIcons({
       lucideBell,
       lucideCalendarDays,
@@ -39,9 +39,9 @@ import { NAV_ITEMS } from './nav-items';
     }),
   ],
   host: { class: 'block w-full flex-1' },
-  templateUrl: './layout.html',
+  templateUrl: './dashboard-layout.html',
 })
-export default class Layout {
+export default class DashboardLayout {
   protected readonly navItems = computed(
     () => NAV_ITEMS.filter((item) => !item.roles || item.roles.includes('Assistant')), // TODO: Replace with actual user role check when auth is implemented
   );
