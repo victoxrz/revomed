@@ -5,7 +5,7 @@ namespace Infrastructure.Identity;
 
 public class Account : IdentityUser<int>
 {
-    public AccountStatus Status { get; set; } = AccountStatus.Pending;
+    public AccountStatus Status { get; set; } = AccountStatus.Created;
 
     public UserRole Role { get; set; }
 }

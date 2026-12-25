@@ -65,7 +65,7 @@ public class Create : BaseEndpoint
             UserName = request.Email,
             Email = request.Email,
             PhoneNumber = request.Phone,
-            Status = AccountStatus.Pending,
+            Status = AccountStatus.Created,
             Role = UserRole.Patient,
             EmailConfirmed = false,
         };

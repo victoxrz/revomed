@@ -17,10 +17,10 @@ public static class InvitationExtensions
         Account account
     )
     {
-        if (account.Status is not (AccountStatus.Pending or AccountStatus.Invited))
+        if (account.Status is not (AccountStatus.Created or AccountStatus.Invited))
             return new(error: "Only pending or invited accounts can be invited.");
 
-        if (account.Status == AccountStatus.Pending)
+        if (account.Status == AccountStatus.Created)
         {
             account.Status = AccountStatus.Invited;
             await um.UpdateAsync(account);

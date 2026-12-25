@@ -52,7 +52,7 @@ public class Create : BaseEndpoint
             UserName = request.Email,
             Email = request.Email,
             PhoneNumber = request.PhoneNumber,
-            Status = AccountStatus.Pending,
+            Status = AccountStatus.Created,
             Role = request.Role,
             EmailConfirmed = false,
         };

@@ -11,10 +11,11 @@ public class Get : BaseEndpoint
 {
     public record GetResponse(
         int Id,
+        string Email,
+        AccountStatus Status,
         string LastName,
         string FirstName,
-        string Email,
-        string Patronymic,
+        string? Patronymic,
         DateOnly Birthday,
         Gender Gender,
         string Idnp,
@@ -45,10 +46,11 @@ public class Get : BaseEndpoint
                 (patient, account) =>
                     new GetResponse(
                         patient.AccountId,
+                        account.Email ?? string.Empty,
+                        account.Status,
                         patient.LastName,
                         patient.FirstName,
-                        account.Email ?? string.Empty,
-                        patient.Patronymic ?? string.Empty,
+                        patient.Patronymic,
                         patient.Birthday,
                         patient.Gender,
                         patient.Idnp,
