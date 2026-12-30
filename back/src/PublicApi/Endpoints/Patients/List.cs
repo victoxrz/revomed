@@ -1,20 +1,16 @@
-﻿using Domain.Enums;
+﻿using AppCore.Interfaces;
+using AppCore.Interfaces.Repository;
+using Domain.Enums;
 using FluentValidation;
-using Infrastructure.Data;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using PublicApi.Endpoints.Addons;
 
 namespace PublicApi.Endpoints.Patients;
 
 public class List : BaseEndpoint
 {
-    public record ListItem(int Id, string FirstName, string LastName, string IdnpSuffix);
-
     public record ListRequest([FromQuery] int Page, [FromQuery] int PageSize);
-
-    public record ListResponse(IEnumerable<ListItem> Patients, int TotalCount);
 
     public class ListRequestValidator : AbstractValidator<ListRequest>
     {
@@ -28,28 +24,15 @@ public class List : BaseEndpoint
     public override RouteHandlerBuilder Configure(IEndpointRouteBuilder app) =>
         app.MapGet(Tag.ToLower(), HandleAsync)
             .WithValidation<ListRequest>()
-            .RequireRoles(UserRole.Medic, UserRole.Admin);
+            .RequireRoles(UserRole.Medic, UserRole.Assistant);
 
-    private async Task<Ok<ListResponse>> HandleAsync(
+    private async Task<Ok<PagedResult<PatientListItem>>> HandleAsync(
         [AsParameters] ListRequest request,
-        PostgresDbContext db,
+        IPatientRepository repo,
         CancellationToken ct
     )
     {
-        var totalCount = await db.Patients.CountAsync(ct);
-
-        var items = await db
-            .Patients.OrderBy(p => p.AccountId)
-            .Skip((request.Page - 1) * request.PageSize)
-            .Take(request.PageSize)
-            .Select(p => new ListItem(
-                p.AccountId,
-                p.FirstName,
-                p.LastName,
-                p.Idnp.Substring(p.Idnp.Length - 4)
-            ))
-            .ToListAsync(ct);
-
-        return TypedResults.Ok(new ListResponse(items, totalCount));
+        var result = await repo.GetPagedAsync(request.Page, request.PageSize, ct);
+        return TypedResults.Ok(result);
     }
 }

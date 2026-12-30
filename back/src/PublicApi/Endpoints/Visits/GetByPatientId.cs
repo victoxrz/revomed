@@ -2,6 +2,7 @@
 using AppCore.Interfaces.Repository;
 using Domain.Entities.Visits;
 using Domain.Enums;
+using Infrastructure.Data;
 using Mapster;
 using Microsoft.AspNetCore.Mvc;
 using PublicApi.Endpoints.Addons;
@@ -43,7 +44,7 @@ public class GetByPatientId : BaseEndpoint
 
         return app.MapGet(Tag.ToLower() + "/get", HandleAsync)
             .RequireAuthorization()
-            .RequireRoles(UserRole.Medic, UserRole.Patient)
+            .RequireRoles(UserRole.Medic, UserRole.Client)
             .Produces<List<GetResponse>>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status401Unauthorized)
@@ -62,10 +63,12 @@ public class GetByPatientId : BaseEndpoint
     private async Task<IResult> HandleAsync(
         [FromQuery] int patientId,
         IVisitRepository visitRepo,
-        ClaimsPrincipal claims
+        PostgresDbContext db,
+        ClaimsPrincipal claims,
+        CancellationToken ct
     )
     {
-        var (_, error) = claims.AuthorizeSelfAccess(patientId, [UserRole.Patient]);
+        var (_, error) = await claims.AuthorizePatientAccessAsync(patientId, db, ct);
         if (error is not null)
             return error;
 

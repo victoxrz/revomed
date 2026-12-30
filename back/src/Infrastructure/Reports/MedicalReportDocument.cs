@@ -15,7 +15,6 @@ public sealed class MedicalReportDocument : IDocument
         DateOnly Birthday,
         string Phone,
         string StreetAddress,
-        string Job,
         string InsurancePolicy
     );
 
@@ -72,7 +71,7 @@ public sealed class MedicalReportDocument : IDocument
             col.Item().Text($"Data naşterii: {_patientData.Birthday}");
             col.Item().Text($"Telefon: {_patientData.Phone}");
             col.Item().Text($"Adresa: {_patientData.StreetAddress}");
-            col.Item().Text($"Locul de muncă, studii: {_patientData.Job}");
+            col.Item().Text($"Asigurare medicală: {_patientData.InsurancePolicy}");
         });
     }
 

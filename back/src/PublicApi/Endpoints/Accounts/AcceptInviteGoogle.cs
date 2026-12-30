@@ -1,12 +1,10 @@
-﻿using System.Text;
-using Domain.Enums;
+﻿using Domain.Enums;
 using FluentValidation;
 using Google.Apis.Auth;
 using Infrastructure.Identity;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.WebUtilities;
 using PublicApi.Endpoints.Addons;
 
 namespace PublicApi.Endpoints.Accounts;
@@ -39,10 +37,10 @@ public class AcceptInviteGoogle : BaseEndpoint
         IConfiguration config
     )
     {
-        var invalid = Problems.BadRequest("Invalid or expired invitation.");
+        var invalid = Problems.BadRequest("invalidInvite", "Invalid or expired invitation.");
 
         var account = await userManager.FindByIdAsync(request.UserId.ToString());
-        if (account is null || account.Status != AccountStatus.Invited || account.Role != UserRole.Patient)
+        if (account is null || account.Status != AccountStatus.Invited || account.Role != UserRole.Client)
             return invalid;
 
         if (!InvitationExtensions.TryDecodeToken(request.Token, out var token))
@@ -59,9 +57,7 @@ public class AcceptInviteGoogle : BaseEndpoint
             return Problems.Unauthorized("The Google account could not be verified.");
 
         if (!string.Equals(account.Email, payload.Email, StringComparison.OrdinalIgnoreCase))
-            return Problems.BadRequest(
-                "The Google account does not match the invited email address."
-            );
+            return Problems.BadRequest("The Google account does not match the invited email address.");
 
         // AddLoginAsync validates the provider and, only on success, persists
         // all tracked changes (including activation) in one update.

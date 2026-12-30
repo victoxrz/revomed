@@ -24,7 +24,7 @@ public class MedicalReport : BaseEndpoint
 
         return app.MapGet(Tag.ToLower() + "/medical/{id}", HandleAsync)
             .RequireAuthorization()
-            .RequireRoles(UserRole.Medic, UserRole.Patient)
+            .RequireRoles(UserRole.Medic, UserRole.Client)
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .WithTags(Tag);
     }
@@ -37,29 +37,22 @@ public class MedicalReport : BaseEndpoint
         CancellationToken ct
     )
     {
-        var (_, error) = claims.AuthorizeSelfAccess(id, [UserRole.Patient]);
+        var (_, error) = await claims.AuthorizePatientAccessAsync(id, db, ct);
         if (error is not null)
             return error;
 
         var patient = await db
-            .Patients.Where(p => p.AccountId == id)
-            .Join(
-                db.Users,
-                patient => patient.AccountId,
-                account => account.Id,
-                (patient, account) =>
-                    new MedicalReportDocument.PatientData(
-                        patient.FirstName,
-                        patient.LastName,
-                        patient.Idnp,
-                        patient.Gender,
-                        patient.Birthday,
-                        account.PhoneNumber ?? "",
-                        patient.StreetAddress,
-                        patient.Job,
-                        patient.InsurancePolicy
-                    )
-            )
+            .Patients.Where(p => p.Id == id)
+            .Select(p => new MedicalReportDocument.PatientData(
+                p.FirstName,
+                p.LastName,
+                p.Idnp ?? string.Empty,
+                p.Gender,
+                p.Birthday,
+                p.ContactPhone,
+                p.StreetAddress ?? string.Empty,
+                p.InsurancePolicy ?? string.Empty
+            ))
             .SingleOrDefaultAsync(ct);
 
         if (patient is null)

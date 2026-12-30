@@ -2,40 +2,68 @@
 using AppCore.Interfaces.Repository;
 using AppCore.Interfaces.Services;
 using Domain.Entities.Users;
+using EntityFramework.Exceptions.Common;
 using Infrastructure.Data;
-using Microsoft.Extensions.Logging;
+using Microsoft.EntityFrameworkCore;
 
-namespace Infrastructure.Repositories.Users
+namespace Infrastructure.Repositories.Users;
+
+public class PatientRepository(PostgresDbContext context, IInsuranceProvider provider)
+    : BaseRepository<Patient>(context),
+        IPatientRepository
 {
-    public class PatientRepository(PostgresDbContext context, IInsuranceProvider provider)
-        : BaseRepository<Patient>(context),
-            IPatientRepository
+    public new async Task<MightFail<bool>> AddAsync(Patient entity)
     {
-        public new async Task<MightFail<bool>> AddAsync(Patient entity)
+        try
         {
-            var exists = _context.Patients.Any(e => e.Idnp == entity.Idnp);
-            if (exists)
-                return new(error: "Patient with this IDNP already exists");
-
-            // var isInsured = await provider.GetInsuranceStatusAsync(entity.InsurancePolicy);
-            // entity.IsInsured = isInsured;
-
             await base.AddAsync(entity);
             return new(data: true);
         }
-
-        public new async Task<MightFail<bool>> UpdateAsync(Patient entity)
+        catch (UniqueConstraintException ex)
+            when (ex.ConstraintName == DbConstraints.Patients.IdnpUniqueIndex)
         {
-            var exists = _context.Patients.Any(e => e.Idnp == entity.Idnp && e.AccountId != entity.AccountId);
-            if (exists)
-                return new(error: "Patient with this IDNP already exists");
+            return new(error: "Patient with this IDNP already exists");
+        }
+    }
 
-            // TODO: short-circuit this maybe
-            var isInsured = await provider.GetInsuranceStatusAsync(entity.InsurancePolicy);
-            entity.IsInsured = isInsured;
+    public new async Task<MightFail<bool>> UpdateAsync(Patient entity)
+    {
+        // TODO: short-circuit this maybe
+        var identifier = entity.InsurancePolicy ?? entity.Idnp;
+        entity.IsInsured = identifier is null ? null : await provider.GetInsuranceStatusAsync(identifier);
 
+        try
+        {
             await base.UpdateAsync(entity);
             return new(data: true);
         }
+        catch (UniqueConstraintException ex)
+            when (ex.ConstraintName == DbConstraints.Patients.IdnpUniqueIndex)
+        {
+            return new(error: "Patient with this IDNP already exists");
+        }
+    }
+
+    public async Task<PagedResult<PatientListItem>> GetPagedAsync(
+        int page,
+        int pageSize,
+        CancellationToken ct = default
+    )
+    {
+        var totalCount = await _context.Patients.CountAsync(ct);
+
+        var items = await _context
+            .Patients.OrderBy(p => p.Id)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(p => new PatientListItem(
+                p.Id,
+                p.FirstName,
+                p.LastName,
+                p.Idnp != null ? p.Idnp.Substring(p.Idnp.Length - 4) : null
+            ))
+            .ToListAsync(ct);
+
+        return new(items, totalCount);
     }
 }

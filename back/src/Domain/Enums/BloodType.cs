@@ -3,22 +3,29 @@
 namespace Domain.Enums;
 
 [JsonConverter(typeof(JsonStringEnumConverter))]
-public enum BloodType : ushort // blood type
+public enum BloodType : ushort
 {
     [JsonStringEnumMemberName("A+")]
-    Apl,
+    Apl = 1,
+
     [JsonStringEnumMemberName("A-")]
-    Amin,
+    Amin = 2,
+
     [JsonStringEnumMemberName("B+")]
-    Bpl,
+    Bpl = 3,
+
     [JsonStringEnumMemberName("B-")]
-    Bmin,
+    Bmin = 4,
+
     [JsonStringEnumMemberName("AB+")]
-    ABpl,
+    ABpl = 5,
+
     [JsonStringEnumMemberName("AB-")]
-    ABmin,
+    ABmin = 6,
+
     [JsonStringEnumMemberName("O+")]
-    Opl,
+    Opl = 7,
+
     [JsonStringEnumMemberName("O-")]
-    Omin
+    Omin = 8,
 }

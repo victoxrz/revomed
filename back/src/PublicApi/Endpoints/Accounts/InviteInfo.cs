@@ -33,7 +33,7 @@ public class InviteInfo : BaseEndpoint
         if (!await userManager.VerifyInvitationTokenAsync(account, token))
             return invalid;
 
-        string[] methods = account.Role == UserRole.Patient ? ["password", "google"] : ["password"];
+        string[] methods = account.Role == UserRole.Client ? ["password", "google"] : ["password"];
 
         return TypedResults.Ok(new InviteInfoResponse(account.Email ?? string.Empty, methods));
     }

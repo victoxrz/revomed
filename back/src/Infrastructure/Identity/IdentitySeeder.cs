@@ -58,8 +58,8 @@ public static class IdentitySeeder
             return;
         }
 
-        db.Profiles.Add(
-            new Profile
+        db.StaffProfiles.Add(
+            new StaffProfile
             {
                 AccountId = account.Id,
                 FirstName = configuration["BootstrapAdmin:FirstName"] ?? "Admin",

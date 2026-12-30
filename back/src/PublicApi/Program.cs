@@ -6,6 +6,7 @@ using System.Text.Json.Serialization;
 using AppCore.Interfaces.Repository;
 using AppCore.Interfaces.Services;
 using AppCore.Services;
+using EntityFramework.Exceptions.PostgreSQL;
 using FluentValidation;
 using Infrastructure.Data;
 using Infrastructure.Handlers;
@@ -150,8 +151,10 @@ public sealed class Program
 
         builder.Services.AddHostedService<IdentitySeedHostedService>();
         builder.Services.AddScoped<IAccountService, AccountService>();
+        builder.Services.AddScoped<IPatientLinkService, PatientLinkService>();
         builder.Services.AddScoped<IProcessVisitService, ProcessVisitService>();
         builder.Services.AddScoped<IPatientRepository, PatientRepository>();
+        builder.Services.AddScoped<IPatientLinkRepository, PatientLinkRepository>();
         builder.Services.AddScoped<IVisitRepository, VisitRepository>();
         builder.Services.AddScoped<IVisitTemplateRepository, VisitTemplateRepository>();
         builder.Services.AddScoped<ITriageRepository, TriageRepository>();
@@ -165,7 +168,9 @@ public sealed class Program
 
         var dataSource = new NpgsqlDataSourceBuilder(connectionString).EnableDynamicJson().Build();
 
-        builder.Services.AddDbContext<PostgresDbContext>(options => options.UseNpgsql(dataSource));
+        builder.Services.AddDbContext<PostgresDbContext>(options =>
+            options.UseNpgsql(dataSource).UseExceptionProcessor()
+        );
 
         builder.Services.ConfigureHttpJsonOptions(o =>
         {

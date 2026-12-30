@@ -1,24 +1,26 @@
 ﻿using AppCore.Interfaces;
 using AppCore.Interfaces.Repository;
 using Domain.Entities.Visits;
+using EntityFramework.Exceptions.Common;
 using Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Repositories;
 
-public class TriageRepository : BaseRepository<Triage>, ITriageRepository
+public class TriageRepository(PostgresDbContext context) : BaseRepository<Triage>(context), ITriageRepository
 {
-    public TriageRepository(PostgresDbContext context)
-        : base(context) { }
-
     public new async Task<MightFail<bool>> AddAsync(Triage triage)
     {
-        var exists = _context.Patients.Any(p => p.AccountId == triage.PatientId);
-        if (!exists)
+        try
+        {
+            await base.AddAsync(triage);
+            return new(data: true);
+        }
+        catch (ReferenceConstraintException ex)
+            when (ex.ConstraintName == DbConstraints.Triages.PatientForeignKey)
+        {
             return new(error: "Patient does not exist");
-
-        await base.AddAsync(triage);
-        return new(data: true);
+        }
     }
 
     public async Task<Triage?> GetByPatientId(int patientId, CancellationToken ct = default)

@@ -5,8 +5,8 @@ namespace Domain.Enums
     [JsonConverter(typeof(JsonStringEnumConverter))]
     public enum Gender : ushort
     {
-        Male,
-        Female,
-        Other
+        Male = 1,
+        Female = 2,
+        Other = 3,
     }
 }

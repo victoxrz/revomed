@@ -42,8 +42,8 @@ public class LoginGoogle : BaseEndpoint
 
         var account = await userManager.FindByLoginAsync(GoogleProvider, payload.Subject);
 
-        if (account is null || account.Role != UserRole.Patient)
-            return Problems.Unauthorized("No patient account is linked to this Google account.");
+        if (account is null || account.Role != UserRole.Client)
+            return Problems.Unauthorized("No client account is linked to this Google account.");
 
         var result = await signInManager.ExternalLoginSignInAsync(
             GoogleProvider,

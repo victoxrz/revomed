@@ -59,24 +59,27 @@ public class CreateTests : BaseIntegrationTest
                     Email = "patient@gmail.com",
                     EmailConfirmed = true,
                     Status = AccountStatus.Active,
-                    Role = UserRole.Patient,
+                    Role = UserRole.Client,
                 };
 
                 userManager.CreateAsync(patientAccount, "Patient123").GetAwaiter().GetResult();
 
-                db.Patients.Add(
-                    new Patient
-                    {
-                        AccountId = patientAccount.Id,
-                        Birthday = DateOnly.FromDateTime(DateTime.Now.AddYears(-30)),
-                        Gender = Domain.Enums.Gender.Male,
-                        BloodType = Domain.Enums.BloodType.ABmin,
-                        Country = "Country",
-                        StreetAddress = "StreetAddress",
-                        Idnp = "1234567890123",
-                        Job = "Job",
-                    }
-                );
+                var patient = new Patient
+                {
+                    AccountId = patientAccount.Id,
+                    Relationship = Domain.Enums.PatientRelationship.Self,
+                    FirstName = "Test",
+                    LastName = "Patient",
+                    Birthday = DateOnly.FromDateTime(DateTime.Now.AddYears(-30)),
+                    Gender = Domain.Enums.Gender.Male,
+                    ContactPhone = "123456789",
+                    BloodType = Domain.Enums.BloodType.ABmin,
+                    Country = "MD",
+                    StreetAddress = "StreetAddress",
+                    Idnp = "1234567890123",
+                };
+
+                db.Patients.Add(patient);
 
                 db.Templates.Add(
                     new()

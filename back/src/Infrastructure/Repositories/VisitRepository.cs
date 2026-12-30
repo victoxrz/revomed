@@ -2,45 +2,30 @@
 using AppCore.Interfaces.Repository;
 using AppCore.Interfaces.Services;
 using Domain.Entities.Visits;
+using EntityFramework.Exceptions.Common;
 using Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
 
 namespace Infrastructure.Repositories;
 
-public class VisitRepository : BaseRepository<Visit>, IVisitRepository
+public class VisitRepository(PostgresDbContext context, IProcessVisitService service)
+    : BaseRepository<Visit>(context),
+        IVisitRepository
 {
-    private readonly IProcessVisitService _svc;
-
-    public VisitRepository(PostgresDbContext context, IProcessVisitService svc)
-        : base(context)
-    {
-        _svc = svc;
-    }
-
     public new async Task<MightFail<bool>> AddAsync(Visit entity)
     {
-        // TODO: test performance of this query, compared to multiple queries
-        var data = await _context
+        var template = await _context
             .Templates.Where(e => e.Id == entity.TemplateId)
-            .Select(e => new
-            {
-                Template = e,
-                PatientExists = _context.Patients.Any(p => p.AccountId == entity.PatientId),
-            })
             .AsNoTracking()
             .SingleOrDefaultAsync();
 
-        if (data?.Template == null)
+        if (template is null)
             return new(error: "Template with this ID not found");
 
-        if (!data.PatientExists)
-            return new(error: "Patient with this ID not found");
-
-        if (!entity.FollowsTemplate(data.Template))
+        if (!entity.FollowsTemplate(template))
             return new(error: "Visit does not follow the template");
 
-        if (data.Template.RequireTriage)
+        if (template.RequireTriage)
         {
             var triage = await _context
                 .Triages.Where(e => e.PatientId == entity.PatientId)
@@ -53,8 +38,27 @@ public class VisitRepository : BaseRepository<Visit>, IVisitRepository
             entity.TriageId = triage.Id;
         }
 
-        await base.AddAsync(entity);
-        await _svc.ProcessAsync(entity);
+        try
+        {
+            await base.AddAsync(entity);
+        }
+        catch (ReferenceConstraintException ex)
+            when (ex.ConstraintName == DbConstraints.Visits.TemplateForeignKey)
+        {
+            return new(error: "Template with this ID not found");
+        }
+        catch (ReferenceConstraintException ex)
+            when (ex.ConstraintName == DbConstraints.Visits.PatientForeignKey)
+        {
+            return new(error: "Patient with this ID not found");
+        }
+        catch (ReferenceConstraintException ex)
+            when (ex.ConstraintName == DbConstraints.Visits.TriageForeignKey)
+        {
+            return new(error: "No valid triage was found");
+        }
+
+        await service.ProcessAsync(entity);
 
         return new(data: true);
     }

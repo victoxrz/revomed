@@ -5,10 +5,10 @@ namespace Domain.Enums;
 [JsonConverter(typeof(JsonStringEnumConverter))]
 public enum UserRole : ushort
 {
-    Patient,
-    Medic,
-    Admin,
-    Assistant,
+    Client = 1,
+    Medic = 2,
+    Admin = 3,
+    Assistant = 4,
 }
 
 public static class UserRoleExtensions

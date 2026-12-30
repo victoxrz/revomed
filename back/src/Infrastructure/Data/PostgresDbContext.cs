@@ -14,8 +14,9 @@ public class PostgresDbContext(DbContextOptions<PostgresDbContext> options)
     : IdentityUserContext<Account, int>(options),
         IDataProtectionKeyContext
 {
-    public DbSet<Profile> Profiles { get; set; }
+    public DbSet<StaffProfile> StaffProfiles { get; set; }
     public DbSet<Patient> Patients { get; set; }
+    public DbSet<PatientLink> PatientLinks { get; set; }
     public DbSet<Medic> Medics { get; set; }
     public DbSet<Visit> Visits { get; set; }
     public DbSet<Triage> Triages { get; set; }
@@ -50,19 +51,83 @@ public class PostgresDbContext(DbContextOptions<PostgresDbContext> options)
                 .IsRequired();
         });
 
-        modelBuilder.Entity<Profile>(e =>
+        modelBuilder.Entity<StaffProfile>(e =>
         {
+            e.ToTable("StaffProfiles");
             e.HasKey(p => p.AccountId);
             e.Property(p => p.AccountId).ValueGeneratedNever();
+            e.Property(p => p.FirstName).HasMaxLength(100);
+            e.Property(p => p.LastName).HasMaxLength(100);
             e.HasOne<Account>()
                 .WithOne()
-                .HasForeignKey<Profile>(p => p.AccountId)
+                .HasForeignKey<StaffProfile>(p => p.AccountId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<Patient>(e =>
         {
-            e.HasIndex(p => p.Idnp).IsUnique();
+            e.Property(p => p.FirstName).HasMaxLength(100);
+            e.Property(p => p.LastName).HasMaxLength(100);
+            e.Property(p => p.Gender).HasColumnType("smallint");
+            e.Property(p => p.ContactPhone).HasMaxLength(20);
+            e.Property(p => p.ContactEmail).HasMaxLength(256);
+            e.Property(p => p.Idnp).HasMaxLength(13);
+            e.Property(p => p.BloodType).HasColumnType("smallint");
+            e.Property(p => p.InsurancePolicy).HasMaxLength(30);
+            e.Property(p => p.StreetAddress).HasMaxLength(200);
+            e.Property(p => p.Country).HasMaxLength(2).IsFixedLength();
+
+            e.HasIndex(p => p.Idnp)
+                .HasDatabaseName(DbConstraints.Patients.IdnpUniqueIndex)
+                .IsUnique()
+                .HasFilter("\"Idnp\" IS NOT NULL");
+
+            e.ToTable(t =>
+            {
+                t.HasCheckConstraint(
+                    "CK_Patients_Idnp_Digits",
+                    "\"Idnp\" IS NULL OR \"Idnp\" ~ '^[0-9]{13}$'"
+                );
+                t.HasCheckConstraint(
+                    "CK_Patients_Country_Iso",
+                    "\"Country\" IS NULL OR \"Country\" ~ '^[A-Z]{2}$'"
+                );
+                t.HasCheckConstraint("CK_Patients_Birthday_Min", "\"Birthday\" >= DATE '1900-01-01'");
+            });
+        });
+
+        modelBuilder.Entity<PatientLink>().HasQueryFilter(e => e.EndedAt == null);
+        modelBuilder.Entity<PatientLink>(e =>
+        {
+            e.ToTable("PatientLinks");
+            e.Property(l => l.Relationship).HasColumnType("smallint");
+
+            e.HasIndex(l => new { l.PatientId, l.AccountId })
+                .HasDatabaseName(DbConstraints.PatientLinks.ActivePairUniqueIndex)
+                .IsUnique()
+                .HasFilter("\"EndedAt\" IS NULL");
+
+            e.HasIndex(l => l.AccountId).HasDatabaseName(DbConstraints.PatientLinks.AccountIndex);
+
+            e.HasOne<Patient>()
+                .WithMany()
+                .HasForeignKey(l => l.PatientId)
+                .HasConstraintName(DbConstraints.PatientLinks.PatientForeignKey)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            e.HasOne<Account>()
+                .WithMany()
+                .HasForeignKey(l => l.AccountId)
+                .HasConstraintName(DbConstraints.PatientLinks.AccountForeignKey)
+                .OnDelete(DeleteBehavior.NoAction);
+        });
+
+        modelBuilder.Entity<Triage>(e =>
+        {
+            e.HasOne(t => t.Patient)
+                .WithMany()
+                .HasForeignKey(t => t.PatientId)
+                .HasConstraintName(DbConstraints.Triages.PatientForeignKey);
         });
 
         modelBuilder.Entity<VisitTemplate>(e =>
@@ -78,7 +143,7 @@ public class PostgresDbContext(DbContextOptions<PostgresDbContext> options)
             e.HasOne(e => e.Patient)
                 .WithMany()
                 .HasForeignKey(e => e.PatientId)
-                .HasPrincipalKey(p => p.AccountId)
+                .HasConstraintName(DbConstraints.Visits.PatientForeignKey)
                 .OnDelete(DeleteBehavior.NoAction)
                 .IsRequired();
 
@@ -92,12 +157,14 @@ public class PostgresDbContext(DbContextOptions<PostgresDbContext> options)
             e.HasOne(e => e.Template)
                 .WithMany()
                 .HasForeignKey(e => e.TemplateId)
+                .HasConstraintName(DbConstraints.Visits.TemplateForeignKey)
                 .OnDelete(DeleteBehavior.Restrict)
                 .IsRequired();
 
             e.HasOne(e => e.Triage)
                 .WithMany()
                 .HasForeignKey(e => e.TriageId)
+                .HasConstraintName(DbConstraints.Visits.TriageForeignKey)
                 .OnDelete(DeleteBehavior.Restrict)
                 .IsRequired(false);
         });

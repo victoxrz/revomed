@@ -1,34 +1,34 @@
-﻿using System.Buffers.Text;
+using System.Buffers.Text;
 using System.Text;
 using AppCore.Interfaces;
 using Domain.Enums;
-using Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.Extensions.Options;
 
-namespace PublicApi.Endpoints.Addons;
+namespace Infrastructure.Identity;
+
+public record InvitationToken(string Value);
 
 public static class InvitationExtensions
 {
     private const string Purpose = "Invitation";
 
-    public static async Task<MightFail<string>> GenerateInvitationTokenAsync(
+    public static async Task<DbResult<InvitationToken>> GenerateInvitationTokenAsync(
         this UserManager<Account> um,
         Account account
     )
     {
         if (account.Status is not (AccountStatus.Created or AccountStatus.Invited))
-            return new(error: "Only pending or invited accounts can be invited.");
+            return new("inviteNotAllowed");
 
         if (account.Status == AccountStatus.Created)
         {
             account.Status = AccountStatus.Invited;
             await um.UpdateAsync(account);
-            await um.UpdateSecurityStampAsync(account);
         }
 
+        await um.UpdateSecurityStampAsync(account);
         var token = await um.GenerateUserTokenAsync(account, TokenOptions.DefaultProvider, Purpose);
-        return new(data: token);
+        return new(new InvitationToken(token));
     }
 
     public static Task<bool> VerifyInvitationTokenAsync(
@@ -49,6 +49,8 @@ public static class InvitationExtensions
         var page = new Uri(baseUri, "accept-invite");
         return new Uri($"{page}?userId={userId}&token={token}");
     }
+
+    public static string EncodeToken(string token) => Base64Url.EncodeToString(Encoding.UTF8.GetBytes(token));
 
     public static bool TryDecodeToken(string encoded, out string token)
     {

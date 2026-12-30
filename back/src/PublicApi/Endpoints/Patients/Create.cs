@@ -1,7 +1,7 @@
-﻿using Domain.Entities.Users;
+﻿using AppCore.Interfaces.Repository;
+using Domain.Entities.Users;
 using Domain.Enums;
 using FluentValidation;
-using Infrastructure.Identity;
 using Mapster;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -14,36 +14,34 @@ public class Create : BaseEndpoint
     public record CreateRequest(
         string FirstName,
         string LastName,
-        string? Patronymic,
-        string Email,
         DateOnly Birthday,
         Gender Gender,
-        BloodType BloodType,
-        string Idnp,
-        string Job,
-        string StreetAddress,
-        string Country,
-        string Phone,
-        string? InsurancePolicy
+        string ContactPhone,
+        string? ContactEmail,
+        string? Idnp,
+        BloodType? BloodType,
+        string? InsurancePolicy,
+        string? StreetAddress,
+        string? Country
     );
 
     public class CreateRequestValidator : AbstractValidator<CreateRequest>
     {
         public CreateRequestValidator()
         {
-            RuleFor(x => x.FirstName).NotEmpty().MaximumLength(30);
-            RuleFor(x => x.LastName).NotEmpty().MaximumLength(30);
-            RuleFor(x => x.Patronymic).MaximumLength(30);
-            RuleFor(x => x.Email).NotEmpty().EmailAddress();
-            RuleFor(x => x.Birthday).NotEmpty().GreaterThan(new DateOnly(1900, 1, 1));
+            RuleFor(x => x.FirstName).NotEmpty().MaximumLength(100);
+            RuleFor(x => x.LastName).NotEmpty().MaximumLength(100);
+            RuleFor(x => x.ContactPhone).NotEmpty().MaximumLength(20);
+            RuleFor(x => x.ContactEmail).EmailAddress().MaximumLength(256);
+            RuleFor(x => x.Birthday)
+                .GreaterThanOrEqualTo(new DateOnly(1900, 1, 1))
+                .LessThanOrEqualTo(DateOnly.FromDateTime(DateTime.UtcNow));
             RuleFor(x => x.Gender).IsInEnum();
             RuleFor(x => x.BloodType).IsInEnum();
-            RuleFor(x => x.Idnp).NotEmpty().Length(13);
-            RuleFor(x => x.Job).NotEmpty().MaximumLength(30);
-            RuleFor(x => x.StreetAddress).NotEmpty().MaximumLength(30);
-            RuleFor(x => x.Country).NotEmpty().MaximumLength(30);
-            RuleFor(x => x.Phone).NotEmpty().MaximumLength(15);
-            RuleFor(x => x.InsurancePolicy).MaximumLength(15);
+            RuleFor(x => x.Idnp).Length(13).Matches("^[0-9]{13}$");
+            RuleFor(x => x.InsurancePolicy).MaximumLength(30);
+            RuleFor(x => x.StreetAddress).MaximumLength(200);
+            RuleFor(x => x.Country).Length(2).Matches("^[A-Z]{2}$");
         }
     }
 
@@ -56,21 +54,10 @@ public class Create : BaseEndpoint
     // https://github.com/dotnet/aspnetcore/issues/49398
     private async Task<Results<Created, ProblemHttpResult>> HandleAsync(
         [FromBody] CreateRequest request,
-        IAccountService accountService,
-        CancellationToken ct
+        IPatientRepository repo
     )
     {
-        var account = new Account
-        {
-            UserName = request.Email,
-            Email = request.Email,
-            PhoneNumber = request.Phone,
-            Status = AccountStatus.Created,
-            Role = UserRole.Patient,
-            EmailConfirmed = false,
-        };
-
-        var result = await accountService.CreateWithProfileAsync(account, request.Adapt<Patient>(), ct);
+        var result = await repo.AddAsync(request.Adapt<Patient>());
         if (!result.IsSuccessful)
             return Problems.BadRequest(result.Error);
 

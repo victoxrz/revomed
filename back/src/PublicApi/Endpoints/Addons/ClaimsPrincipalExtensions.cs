@@ -1,5 +1,7 @@
 ﻿using System.Security.Claims;
 using Domain.Enums;
+using Infrastructure.Data;
+using Microsoft.EntityFrameworkCore;
 
 namespace PublicApi.Endpoints.Addons;
 
@@ -9,10 +11,11 @@ public static class ClaimsPrincipalExtensions
     // i consider Redis a valid source of truth =>
     // improve session management (logout, password change, email change)
     // maybe as a policy or some
-    public static (int userId, IResult? error) AuthorizeSelfAccess(
+    public static async Task<(int userId, IResult? error)> AuthorizePatientAccessAsync(
         this ClaimsPrincipal claims,
-        int requestedUserId,
-        UserRole[] requiredRoles
+        int patientId,
+        PostgresDbContext db,
+        CancellationToken ct = default
     )
     {
         var userIdClaim = claims.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -24,8 +27,16 @@ public static class ClaimsPrincipalExtensions
         if (!Enum.TryParse<UserRole>(roleClaim, out var role))
             return (0, Problems.Unauthorized());
 
-        if (requiredRoles.Contains(role) && userId != requestedUserId)
-            return (0, Problems.Forbidden());
+        if (role == UserRole.Client)
+        {
+            var hasAccess = await db.PatientLinks.AnyAsync(
+                link => link.AccountId == userId && link.PatientId == patientId && link.EndedAt == null,
+                ct
+            );
+
+            if (!hasAccess)
+                return (userId, Problems.Forbidden());
+        }
 
         return (userId, null);
     }

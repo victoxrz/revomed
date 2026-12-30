@@ -2,9 +2,11 @@
 using AppCore.Interfaces.Repository;
 using Domain.Entities.Visits;
 using Domain.Enums;
+using Infrastructure.Data;
 using Infrastructure.Reports;
 using Mapster;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using PublicApi.Endpoints.Addons;
 using QuestPDF.Fluent;
 
@@ -22,21 +24,28 @@ public class VisitReport : BaseEndpoint
 
         return app.MapGet(Tag.ToLower() + "/visits/{id}", HandleAsync)
             .RequireAuthorization()
-            .RequireRoles(UserRole.Medic, UserRole.Patient)
+            .RequireRoles(UserRole.Medic, UserRole.Client)
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .WithTags(Tag);
     }
 
-    private async Task<IResult> HandleAsync([FromRoute] int id, IVisitRepository repo, ClaimsPrincipal claims)
+    private async Task<IResult> HandleAsync(
+        [FromRoute] int id,
+        IVisitRepository repo,
+        PostgresDbContext db,
+        ClaimsPrincipal claims,
+        CancellationToken ct
+    )
     {
-        var (_, error) = claims.AuthorizeSelfAccess(id, [UserRole.Patient]);
+        var patientId = await repo.GetById(id).Select(v => (int?)v.PatientId).SingleOrDefaultAsync(ct);
+        if (patientId is null)
+            return Problems.BadRequest("Visit not found.");
+
+        var (_, error) = await claims.AuthorizePatientAccessAsync(patientId.Value, db, ct);
         if (error is not null)
             return error;
 
         var visit = repo.GetById(id);
-        if (visit is null)
-            return Problems.BadRequest("Visit not found.");
-
         var pdf = new VisitReportDocument(
             visit.ProjectToType<VisitReportDocument.VisitData>().Single()
         ).GeneratePdf();

@@ -1,6 +1,6 @@
 # Roles & Features
 
-> Target feature specification: what each role should be able to do in Revomed. Current implementation, endpoint paths and migration gaps are intentionally out of scope.
+> Current feature specification: what each role can do in Revomed with the capabilities implemented today. Planned capabilities are listed at the end.
 >
 > **Authorization principle:** every permission is enforced by the backend. Hiding menu items or routes in the front end is UX only and never a security control.
 
@@ -9,263 +9,202 @@
 | Symbol | Meaning |
 |---|---|
 | ✅ | Allowed |
-| 🟡 | Allowed with a scope restriction (own record, approval, audit, or a subset of fields) |
+| 🟡 | Allowed with a scope restriction |
 | ❌ | Not allowed |
 
 ## 1. Roles
 
 | Role | Persona | Login methods | Data scope | Explicit non-goals |
 |---|---|---|---|---|
-| **Patient** | Person receiving care, portal account | Password + Google | Own record only | Any other patient, any staff function |
-| **Medic** | Licensed clinician documenting encounters | Password | All patients clinically | Account, template and system administration |
-| **Assistant** | Front desk / clerk / medical assistant | Password | All patients administratively; vitals | Clinical notes, report authoring/sign-off |
-| **Admin** | Clinic / in-app system administrator | Password | In-app accounts, templates, audit, configuration | PHI by default, infrastructure operations |
+| **Client** | Patient, guardian, or authorized dependent using the portal | Password + Google | Linked patient records only (visits and reports) | Patient directory, any unlinked patient, any staff function |
+| **Medic** | Licensed clinician documenting encounters | Password | All patients clinically | Client/account management, template administration |
+| **Assistant** | Front desk / clerk / medical assistant | Password | All patients administratively; client accounts and links; vitals | Clinical notes, visits, reports |
+| **Admin** | Clinic / in-app system administrator | Password | Staff accounts and templates | Routine patient access, client/link management |
 
 ### Semantics
 
-- **Assistant** covers the front desk, patient registration, scheduling, triage capture, documents and release-of-information processing.
-- **Medic** is the only clinical author. A future `Nurse` role may split triage, drafting and sign-off.
-- **Admin has no routine PHI access.** Any clinical read is an explicit, time-boxed, audited break-glass action.
-- **Google is Patient-only.** Staff accounts authenticate with a password (MFA required).
-- **Email confirmation is account state, not a role.** Password activation requires confirmation before login; Google activation is confirmed by Google.
+- **Client** is the role assigned to every non-staff account (patients, guardians, and authorized dependents). A client account can only access patient records linked to it through an active `PatientLink`, and only through the endpoints that allow the Client role (visits and reports).
+- **Client accounts** are linked many-to-many to patient records: one patient record can be linked to several accounts, and one account can be linked to several patient records (for example, a guardian managing several dependents).
+- Each link carries a relationship — `Self` or `Parent` — and is revoked by setting an end date; revoked links are kept in the database as history.
+- A patient record can have at most one active `Self` link, and an account can be the `Self` of at most one patient record. Staff accounts are never linked to patient records. Suspended accounts cannot be linked.
+- **Google is Client-only.** Staff accounts authenticate with a password only.
+- Account states are `Created`, `Invited`, `Active` and `Suspended`. They are states, not roles.
+- **Assistant** handles patient registration/edit, triage capture, and client account management (invite clients and manage their patient links).
+- **Medic** is the only clinical author: creates visits and reads templates/suggestions, and can create/list/view patients and record/view triage.
+- **Admin** manages staff accounts and visit templates, and can call the patient delete placeholder. Admin has no endpoint access to patient records, client accounts, links, visits, triage, reports or suggestions.
 
 ### Account provisioning
 
-- **Staff accounts are centralized.** Admin creates/invites Medic, Assistant and Admin accounts and assigns the role. There is no staff self-signup and people never choose their own role.
-- **Patient accounts are invitation-only.** An account exists only for a patient who already has a clinical record. The clinic creates the record and sends the invitation after the first visit, or after verifying an existing patient's identity. There is no public patient self-registration.
-- **No record, no account.** A patient account is always linked to exactly one patient record; there is no unlinked portal account.
-- **Every account has exactly one role.** The role is assigned when the account is created and changed only by Admin. Pending, invited, unconfirmed and suspended are account states, not roles.
-- **Guests book without an account.** New patients and existing patients who are not logged in book as guests and manage the booking through the emailed link. The booking is linked to a patient record at check-in.
-- **Access is reviewed.** Role changes, deactivations and offboarding take effect immediately; accounts are reviewed periodically.
+- **Staff accounts are managed by Admin.** Admin creates staff accounts (`Medic`, `Assistant`, `Admin`), lists/views them, invites them (only `Created`/`Invited` accounts can be invited), and suspends/reactivates them. There is no self-signup and people do not choose their own role.
+- **Client accounts are managed by Assistant.** Assistant invites non-staff accounts by email, gets the portal acceptance link to share, lists/views clients, and links/revokes patient records.
+- Client invitation creates a `Created` account or re-invites an existing `Created`/`Invited` client account, then moves it to `Invited`. Staff accounts cannot be invited as clients; active clients are rejected as already active; suspended clients are rejected as suspended. Invitation tokens are only valid while the account is `Invited`.
+- No email delivery exists yet: the app returns the acceptance link for Assistant to share.
+- An invitation can be accepted with a password (staff and clients) or with Google (clients only). Accepting sets the account `Active` and email-confirmed.
+- **Activation does not require linked records.** A client account can be active with no linked patient records, and links may be created or revoked before or after activation.
+- **Patient records are separate from accounts.** Assistant can create a patient record without creating any account. Account and patient identity are joined only through `PatientLink`.
 
 ## 2. Capability matrix
 
 ### Account & identity
 
-| Capability | Patient | Medic | Assistant | Admin |
+| Capability | Client | Medic | Assistant | Admin |
 | --- | :---: | :---: | :---: | :---: |
-| Activate a patient invitation | ✅ | ❌ | ❌ | ❌ |
-| Accept a staff invitation | ❌ | ✅ | ✅ | ✅ |
-| Google invitation activation / login | ✅ | ❌ | ❌ | ❌ |
-| Confirm email after password activation | ✅ | ✅ | ✅ | ✅ |
-| Password reset | ✅ | ✅ | ✅ | ✅ |
-| View own profile | ✅ | ✅ | ✅ | ✅ |
-| Edit own profile | 🟡 request | ✅ | ✅ | ✅ |
-| Change password / enable MFA | ✅ | ✅ | ✅ | ✅ |
+| Log in with email + password | ✅ | ✅ | ✅ | ✅ |
+| Log in with Google (Client role only) | ✅ | ❌ | ❌ | ❌ |
+| Activate an invitation with password | ✅ | ✅ | ✅ | ✅ |
+| Activate a client invitation / log in with Google | ✅ | ❌ | ❌ | ❌ |
+| View invitation info (email + available methods) | anonymous | anonymous | anonymous | anonymous |
+| Log out | ✅ | ✅ | ✅ | ✅ |
+| View own session/account claims (`/accounts/me`) | ✅ | ✅ | ✅ | ✅ |
+| View own staff profile (`/accounts/profile`) | ❌ | ✅ | ✅ | ✅ |
+
+### Clients & patient links
+
+| Capability | Client | Medic | Assistant | Admin |
+| --- | :---: | :---: | :---: | :---: |
+| List / view client accounts | ❌ | ❌ | ✅ | ❌ |
+| Invite a client (create `Created` account or re-invite `Created`/`Invited`; returns acceptance link) | ❌ | ❌ | ✅ | ❌ |
+| Link a patient record to a client account | ❌ | ❌ | ✅ | ❌ |
+| List a patient's links (`includeEnded` query flag available) | ❌ | ❌ | ✅ | ❌ |
+| Revoke a client's link to a patient record (sets end date) | ❌ | ❌ | ✅ | ❌ |
 
 ### Patient records
 
-| Capability | Patient | Medic | Assistant | Admin |
+| Capability | Client | Medic | Assistant | Admin |
 | --- | :---: | :---: | :---: | :---: |
-| Search / list patients | ❌ | ✅ | ✅ | ❌ |
+| List patients (paged) | ❌ | ✅ | ✅ | ❌ |
+| View patient demographics | ❌ | ✅ | ✅ | ❌ |
 | Create patient | ❌ | ✅ | ✅ | ❌ |
-| Invite patient to the portal | ❌ | ❌ | ✅ | ❌ |
-| View patient demographics | 🟡 own | ✅ | ✅ | ❌ |
-| Edit patient demographics | 🟡 request | ❌ | ✅ | ❌ |
-| Delete patient records | ❌ | ❌ | ❌ | ✅ audited |
-| Export patient record (ROI) | ✅ own request | ❌ | ✅ process | ❌ |
+| Edit patient demographics | ❌ | ❌ | ✅ | ❌ |
+| Delete patient record (currently a placeholder endpoint; no deletion is performed) | ❌ | ❌ | ❌ | ✅ |
 
 ### Clinical workflow
 
-| Capability | Patient | Medic | Assistant | Admin |
+| Capability | Client | Medic | Assistant | Admin |
 | --- | :---: | :---: | :---: | :---: |
 | Create visit | ❌ | ✅ | ❌ | ❌ |
-| View visits | 🟡 own | ✅ | ❌ | ❌ |
-| Amend / void visit | ❌ | ✅ audited | ❌ | ❌ |
+| View visits by patient (includes embedded triage data when present) | 🟡 active link | ✅ | ❌ | ❌ |
 | Record triage vitals | ❌ | ✅ | ✅ | ❌ |
-| View triage / vitals | 🟡 own | ✅ | ✅ | ❌ |
+| View latest triage vitals | ❌ | ✅ | ✅ | ❌ |
 | Read visit templates | ❌ | ✅ | ❌ | ✅ |
 | Create / edit visit templates | ❌ | ❌ | ❌ | ✅ |
 | Clinical suggestions search | ❌ | ✅ | ❌ | ❌ |
-| View / download reports | 🟡 own | ✅ | ❌ | ❌ |
-| Generate reports | ❌ | ✅ | ❌ | ❌ |
-| Sign off / e-sign reports | ❌ | ✅ | ❌ | ❌ |
+| Download / print medical report | 🟡 active link | ✅ | ❌ | ❌ |
+| Download / print visit report | 🟡 active link | ✅ | ❌ | ❌ |
 
-### Scheduling
+### Staff accounts
 
-| Capability | Patient | Medic | Assistant | Admin |
+| Capability | Client | Medic | Assistant | Admin |
 | --- | :---: | :---: | :---: | :---: |
-| Book / reschedule / cancel own appointment | ✅ | 🟡 own | ✅ any | ❌ |
-| Book for someone else | 🟡 authorized dependent or guest details | ❌ | ✅ any | ❌ |
-| View own schedule | ✅ | ✅ | ✅ | ❌ |
-| View full calendar | ❌ | 🟡 own / team | ✅ | ❌ |
-| Manage slots and appointment status | ❌ | 🟡 own availability | ✅ | 🟡 config |
-| Check in / mark completed / no-show | ❌ | ✅ own | ✅ | ❌ |
-
-### Documents & privacy
-
-| Capability | Patient | Medic | Assistant | Admin |
-| --- | :---: | :---: | :---: | :---: |
-| Upload documents | 🟡 own | ✅ | ✅ | ❌ |
-| View / download documents | 🟡 own | ✅ | ✅ | ❌ |
-| Manage own consent flags | ✅ | ❌ | ❌ | ❌ |
-| View consent flags (to gate sharing) | 🟡 own | ✅ | ✅ | ❌ |
-| Process release-of-information export | 🟡 request | ❌ | ✅ | ❌ |
-
-### Administration & system
-
-| Capability | Patient | Medic | Assistant | Admin |
-| --- | :---: | :---: | :---: | :---: |
-| Create / invite / update / deactivate accounts | ❌ | ❌ | ❌ | ✅ |
-| Assign roles | ❌ | ❌ | ❌ | ✅ audited |
-| View immutable audit log | ❌ | ❌ | ❌ | ✅ |
-| Configure notifications | ❌ | ❌ | ❌ | ✅ |
-| View read-only service status (health, last backup timestamp) | ❌ | ❌ | ❌ | ✅ |
-| Receive notifications / reminders | ✅ | ✅ | ✅ | ✅ |
-| Secure messaging | ✅ | ✅ | 🟡 | ❌ |
+| List / view staff accounts | ❌ | ❌ | ❌ | ✅ |
+| Create staff account (`Medic`, `Assistant`, `Admin`) | ❌ | ❌ | ❌ | ✅ |
+| Invite staff account (returns acceptance link) | ❌ | ❌ | ❌ | ✅ |
+| Suspend / reactivate staff account | ❌ | ❌ | ❌ | ✅ |
 
 ## 3. Role details
 
-### 3.1 Patient
+### 3.1 Client
 
-**Goal:** a portal for the patient's own care, with limited self-service.
+**Goal:** a portal for patients and their guardians or authorized dependents, with limited self-service.
 
-**Features**
+**Current features**
 
-- Activate a portal invitation (password or Google) sent by the clinic after the patient record exists.
-- Confirm email after password activation; Google activation arrives confirmed.
-- Access only the patient record linked to the account.
-- View and request changes to own profile and contact details.
-- View own visits, reports and triage/vitals; download and print.
-- Book, reschedule and cancel own appointments; view available slots.
-- Choose explicitly between **“for me”** and **“for someone else”** when booking:
-  - **For me** uses the linked patient record.
-  - **For someone else** either selects an authorized dependent or enters the other person's details as a guest booking. The appointment belongs to the person receiving care; the recipient (or guardian) receives the confirmation and manage link, while the payer receives only the receipt and never gains access to another adult's clinical record.
-- Receive appointment and care reminders.
-- Upload and view own documents (PDF/JPG/PNG).
-- Manage own consent and privacy flags.
-- Request a release-of-information export.
-- Secure messaging and questionnaires (future).
+- Log in with password or Google (Google login is Client-only).
+- Activate an invitation with password or Google using the link sent by the clinic.
+- View own account session claims (id, email, phone, role).
+- View visits for patient records with an active link to the account, including embedded triage data and medic/template data returned by the visit endpoint.
+- Download and print medical and visit reports for patient records with an active link (`MedicalReport`, `VisitReport` resolve access through the active `PatientLink`).
+- Access is limited to records linked through active `PatientLink`s. Removed/ended links have no effect.
 
-**Forbidden**
+**Forbidden / not available to Client**
 
-- Patient directory, search, or any other patient's record.
-- Booking under another adult's identity without their consent or an authorized relationship.
-- Creating or editing visits, triage, templates, reports.
-- Account administration or system configuration.
+- Client account management, patient list, patient detail/edit endpoints, triage endpoints, template endpoints, suggestions, and staff account endpoints.
+- Staff profile endpoint (`/accounts/profile`) explicitly rejects the Client role; use `/accounts/me` for session info.
+- Patient directory, direct creation/editing of visits, triage, templates or reports.
 
 ### 3.2 Medic
 
-**Goal:** document encounters and produce the clinical output.
+**Goal:** document encounters and produce clinical output.
 
-**Features**
+**Current features**
 
-- Search and view the patient directory; create patients.
+- Log in, accept staff invitation, view own staff profile.
+- List and view patients; create patients.
 - Create visits from templates and record clinical notes.
-- Amend or void visits with an audit trail.
-- Record triage vitals and view patient vitals.
-- Read visit templates; search clinical suggestions.
-- Generate, view, download and print medical and visit reports.
-- Sign off / e-sign reports.
-- Manage own availability and view own or team schedule.
-- Check in, complete and mark no-show for own appointments.
-- Upload and view clinical documents.
-- View consent flags before sharing or exporting.
-- Receive follow-up notifications.
+- View visits by patient.
+- Record triage vitals and view latest triage vitals.
+- Read visit templates and search clinical suggestions.
+- Download/print medical and visit reports for any patient.
 
-**Forbidden**
+**Forbidden / not available to Medic**
 
-- Account management or role assignment.
-- Template authoring.
-- Deleting patients.
-- System configuration or audit administration.
+- Editing or deleting patients, client account management, and patient links.
+- Client list/view/invite.
+- Templates authoring.
+- Staff account administration.
 
 ### 3.3 Assistant
 
 **Goal:** keep the front office running without exposing clinical content.
 
-**Features**
+**Current features**
 
-- Search, register and edit patients.
-- Invite a patient to the portal from their record.
-- Link guest bookings to the correct patient record at check-in; create the record only when the patient is genuinely new.
-- Record and view triage vitals.
-- Manage the appointment calendar, slots, check-in and status changes.
-- Upload and scan documents with metadata capture.
-- Process release-of-information exports.
-- View consent flags when preparing a release.
-- Send patient reminders and front-desk notifications.
+- Log in, accept staff invitation, view own staff profile.
+- List, view, create and edit patients (delete is Admin only and currently a placeholder).
+- List/view clients (non-staff accounts) and invite clients by email; receive the acceptance link.
+- Link patient records to client accounts with a relationship (`Self` or `Parent`), list a patient's links, and revoke links by setting an end date.
+- Record triage vitals and view latest triage vitals.
 
-**Forbidden**
+**Forbidden / not available to Assistant**
 
-- Reading or authoring clinical notes / visits.
-- Generating or signing reports.
-- Templates, account administration, audit access.
-- Deleting patients.
+- Viewing or authoring visits and reports.
+- Clinical suggestions and templates.
+- Staff account administration and deleting patients.
+- Client link restrictions: staff accounts, suspended accounts, duplicate active links, and duplicate active `Self` links are rejected.
 
 ### 3.4 Admin
 
-**Goal:** operate the in-app system and its accounts without routine access to clinical data or infrastructure controls.
+**Goal:** operate in-app staff accounts and visit templates without routine access to clinical data.
 
-**Features**
+**Current features**
 
-- Create, invite, update and deactivate staff accounts.
-- Assign and change roles with an audit record.
-- Force password reset and revoke access on offboarding.
-- Create and manage visit templates, including versioning and publishing.
-- View the immutable audit log.
-- Configure notification templates and in-app delivery settings; provider credentials remain in infrastructure secrets.
-- View a read-only service status page (overall health and last successful backup timestamp).
-- Manage multi-site / tenant structure (future).
-- Perform break-glass clinical access when explicitly granted; the action is time-boxed and audited.
+- Log in, accept staff invitation, view own staff profile.
+- List/view staff accounts, create staff accounts (`Medic`, `Assistant`, `Admin`), invite staff (returns acceptance link), suspend and reactivate staff accounts.
+- List/get/create/update visit templates.
+- Call the patient delete endpoint (currently a no-op placeholder that returns OK).
 
-**Forbidden**
+**Forbidden / not available to Admin**
 
-- Routine reading of patient demographics, visits, triage, reports or documents.
+- Routine reading of patients, visits, triage, reports, client accounts or patient links.
 - Clinical authoring of any kind.
-- Break-glass access without an explicit, audited, time-boxed grant.
-- Infrastructure controls: backups/restore, deployments, secrets, metrics and error tracking.
-- Direct database access; that is a separate platform-operator responsibility with its own credentials and audit.
+- Role changes and staff profile updates are not implemented yet.
+- Infrastructure controls (backups, deployments, secrets, metrics) are outside the web app.
 
 ### 3.5 Anonymous
 
-**Features**
+**Current features**
 
-- Activate a patient invitation with password or Google.
-- Email verification and resend-confirmation.
-- Login and password reset.
-- Book and pay for a service as a guest, for themselves or for another person with that person's consent.
-- Manage a guest booking through the emailed link (view, reschedule, cancel).
-- Public legal and data-protection documents.
+- Log in with email/password, log in with Google (Client accounts only).
+- Inspect invitation info (email and accepted methods) and accept invitations with password or Google (Google only for client accounts).
+- Log out.
+- No public registration or staff signup.
 
-**Forbidden**
+## 4. Cross-cutting notes
 
-- Staff registration of any kind.
-- Any access to patient records.
-
-## 4. Cross-cutting features
-
-| Feature | Requirement |
+| Feature | Current behavior |
 |---|---|
-| Account provisioning | Staff accounts are created centrally by Admin; patient accounts are invitation-only and exist only after a clinical record exists; every account has exactly one role, and roles are never self-selected. |
-| Guest booking | Guests can book and pay without an account and manage the booking through an emailed link; the booking is linked to a patient record at check-in, and booking never creates a clinical record. |
-| Proxy booking | Logged-in patients explicitly choose “for me” or “for someone else”; the appointment belongs to the person receiving care, dependents require authorization, and the payer never gains access to another adult's record. |
-| Authentication | Password and Google (Patient only); email confirmation for password activation; MFA for staff; lockout and password reset. |
-| Access lifecycle | Immediate effect for role changes and deactivation; periodic access reviews; offboarding checklist. |
-| Audit log | Immutable trail for authentication events, PHI access, exports, role changes and break-glass access. |
-| RBAC tests | Automated coverage of every role/permission combination, including negative cases. |
-| Search | Patients, visits, accounts and documents, filtered by role scope. |
-| Notifications | Email/SMS reminders for appointments and care; configurable templates. |
-| Document storage | Encrypted storage, access control, audit trail, inline viewer and virus scanning. |
-| Release of information | Patient-initiated request, Assistant-processed bundle, audited. |
-| Consent | Patient-managed flags; Medic and Assistant can view them to gate sharing. |
-| E-sign | Report sign-off by Medic where the deployment supports it. |
-| Accessibility | Keyboard navigation, semantic HTML, labels and screen-reader support. |
-| Interoperability | FHIR-compatible Patient/Encounter/Observation API (future). |
-| Multi-tenancy | Role and data partitioning per site or hospital group (future). |
+| Account provisioning | Staff accounts: Admin creates/invites/lists/views/suspends/reactivates. Client accounts: Assistant invites by email, re-invites pending/invited accounts, and can link patient records before or after activation. No automated email delivery; endpoints return acceptance links. |
+| Patient links | Created/revoked by Assistant. Active links are required for Client access to visits and reports. At most one active `Self` link per patient record and per account; staff/suspended accounts cannot be linked; unique active `(PatientId, AccountId)` pair is enforced by the database. |
+| Patient portal data | Client role can access only visit listing and medical/visit report downloads, gated by an active `PatientLink`. |
+| Authentication | Password and Google (Client only); invited accounts become active on accept; login requires active status; lockout after 5 failed attempts for 15 minutes; invitation tokens are Identity tokens under the `Invitation` purpose. |
+| Validation | Endpoints validate request shapes with FluentValidation; persistence constraints (unique IDNP, link pairs, foreign keys) are enforced in PostgreSQL and surfaced as errors. |
 
-## 5. Infrastructure & operations (outside the web app)
+## 5. Planned / not implemented yet
 
-These responsibilities belong to the hosting/platform operator and engineering, not to the in-app Admin role. The clinic Admin cannot trigger them from the clinical application.
+These are target capabilities from the product roadmap; there are currently no endpoints or enforcement for them:
 
-| Responsibility | Where it lives |
-|---|---|
-| Backups & restore | Automated, encrypted backups of the database and document storage run by the hosting platform; restore is performed only through an infrastructure runbook by a platform operator, followed by verification. |
-| Deployments & CI/CD | Automated tests, linting, build and deployment run in the CI/CD pipeline with platform/engineering access. |
-| Secrets | Database credentials, notification provider keys and signing keys live in a secret manager/environment, never in the clinical UI. |
-| Monitoring, metrics & error tracking | Separate observability tooling (e.g. Sentry, metrics dashboard, uptime checks) with its own accounts; logs must not contain PHI. |
-| Direct database access | Platform operator/DBA only, with separate credentials and audit; not available to clinic Admin. |
-| Incident response & vulnerability management | Platform/engineering runbooks, alerting and patching. |
-| In-app status (optional) | Admin may view a read-only status page showing service health and the last successful backup timestamp; no restore, delete, deploy or secret controls. |
-
-The **platform/DevOps operator is not a fifth role in the clinical application.** If the same person also acts as clinic Admin, they use separate accounts and separate tools — separation of duties prevents a compromised clinic admin account from deleting backups or deploying code.
+- Password reset, change password, MFA for staff, editing own profile, role changes and staff account updates.
+- Scheduling and appointments (booking, reschedule, cancel, slots, calendar, check-in, statuses, guest booking, proxy booking).
+- Documents (upload/view/download, metadata, virus scanning), consent flags, release-of-information export, secure messaging, notifications/reminders.
+- Client self-profile editing/request flows, patient search, visit amend/void, report sign-off/e-sign, audit log, break-glass access, multi-tenancy, FHIR interoperability.
+- Additional roles (for example `Nurse`).

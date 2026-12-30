@@ -2,7 +2,7 @@
 
 namespace Domain.Entities.Users;
 
-public class Medic : Profile
+public class Medic : StaffProfile
 {
     [Required]
     public string Specialty { get; set; } = string.Empty;

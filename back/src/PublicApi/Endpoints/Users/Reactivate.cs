@@ -1,7 +1,6 @@
+using AppCore.Interfaces.Services;
 using Domain.Enums;
-using Infrastructure.Identity;
 using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using PublicApi.Endpoints.Addons;
 
@@ -17,15 +16,15 @@ public class Reactivate : BaseEndpoint
     private async Task<Results<ProblemHttpResult, Ok>> HandleAsync(
         [FromRoute] int id,
         IAccountService accountService,
-        UserManager<Account> userManager
+        CancellationToken ct
     )
     {
-        var account = await userManager.FindByIdAsync(id.ToString());
-        if (account is null)
-            return Problems.NotFound();
+        var result = await accountService.SetStaffStatusAsync(id, AccountStatus.Active, ct);
 
-        await accountService.SetStatusAsync(account, AccountStatus.Active);
-
-        return TypedResults.Ok();
+        return result switch
+        {
+            string error => Problems.NotFound(error),
+            _ => TypedResults.Ok(),
+        };
     }
 }
