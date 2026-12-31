@@ -8,7 +8,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "front-angular": {
+    "front": {
       "projectType": "application",
       "schematics": {},
       "root": "",
@@ -65,10 +65,10 @@
           },
           "configurations": {
             "production": {
-              "buildTarget": "front-angular:build:production"
+              "buildTarget": "front:build:production"
             },
             "development": {
-              "buildTarget": "front-angular:build:development"
+              "buildTarget": "front:build:development"
             }
           },
           "defaultConfiguration": "development"

@@ -34,8 +34,10 @@ module.exports = defineConfig([
       ],
       '@angular-eslint/component-selector': [
         'error',
-        { type: 'element', prefix: 'revomed', style: 'kebab-case' },
-        { type: 'attribute', prefix: 'revomed', style: 'camelCase' },
+        [
+          { type: 'element', prefix: 'revomed', style: 'kebab-case' },
+          { type: 'attribute', prefix: 'revomed', style: 'camelCase' },
+        ],
       ],
     },
   },
