@@ -59,9 +59,9 @@ export default class PatientList {
     params: () => ({ page: this.page(), pageSize: this.pageSize() }),
     stream: ({ params: { page, pageSize } }) =>
       this.patientsService.patientsList({ Page: page, PageSize: pageSize }).pipe(
-        tap(({ patients, totalCount }) => {
+        tap(({ items, totalCount }) => {
           const lastPage = Math.max(1, Math.ceil(totalCount / pageSize));
-          if (patients.length === 0 && page > lastPage) this.page.set(lastPage);
+          if (items.length === 0 && page > lastPage) this.page.set(lastPage);
         }),
       ),
   });
@@ -70,7 +70,7 @@ export default class PatientList {
     this.resource.hasValue() ? this.resource.value() : undefined,
   );
 
-  protected readonly patients = computed(() => this.data()?.patients ?? []);
+  protected readonly patients = computed(() => this.data()?.items ?? []);
 
   protected readonly error = computed(() => {
     const error = this.resource.error();

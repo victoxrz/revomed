@@ -46,4 +46,50 @@ public static class RouteHandlerBuilderExtensions
             )
             .ProducesValidationProblem();
     }
+
+    public static TBuilder WithAutoValidation<TBuilder>(this TBuilder builder)
+        where TBuilder : IEndpointConventionBuilder
+    {
+        return builder.AddEndpointFilterFactory(
+            (factoryContext, next) =>
+            {
+                var isService =
+                    factoryContext.ApplicationServices.GetRequiredService<IServiceProviderIsService>();
+
+                var targets = factoryContext
+                    .MethodInfo.GetParameters()
+                    .Select(p =>
+                        (p.Position, ValidatorType: typeof(IValidator<>).MakeGenericType(p.ParameterType))
+                    )
+                    .Where(t => isService.IsService(t.ValidatorType))
+                    .ToArray();
+
+                if (targets.Length == 0)
+                    return next; // no overhead for this endpoint
+
+                return async context =>
+                {
+                    foreach (var (position, validatorType) in targets)
+                    {
+                        var argument = context.Arguments[position];
+                        if (argument is null)
+                            continue;
+
+                        var validator = (IValidator)
+                            context.HttpContext.RequestServices.GetRequiredService(validatorType);
+
+                        var result = await validator.ValidateAsync(
+                            new ValidationContext<object>(argument),
+                            context.HttpContext.RequestAborted
+                        );
+
+                        if (!result.IsValid)
+                            return TypedResults.ValidationProblem(result.ToDictionary());
+                    }
+
+                    return await next(context);
+                };
+            }
+        );
+    }
 }

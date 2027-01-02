@@ -109,7 +109,7 @@ public class PostgresDbContext(DbContextOptions<PostgresDbContext> options)
 
             e.HasIndex(l => l.AccountId).HasDatabaseName(DbConstraints.PatientLinks.AccountIndex);
 
-            e.HasOne<Patient>()
+            e.HasOne(p => p.Patient)
                 .WithMany()
                 .HasForeignKey(l => l.PatientId)
                 .HasConstraintName(DbConstraints.PatientLinks.PatientForeignKey)

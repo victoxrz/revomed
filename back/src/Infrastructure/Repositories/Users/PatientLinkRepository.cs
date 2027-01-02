@@ -29,7 +29,7 @@ public class PatientLinkRepository(PostgresDbContext context)
                 account => account.Id,
                 (link, account) => new { Link = link, Account = account }
             )
-            .OrderBy(x => x.Link.IsActive)
+            .OrderBy(x => x.Link.EndedAt != null)
             .ThenByDescending(x => x.Link.CreatedAt)
             .Select(x => new PatientLinkResponse(
                 x.Account.Id,

@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, input, numberAttribute, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
@@ -9,22 +10,20 @@ import {
   lucideUserPlus,
 } from '@ng-icons/lucide';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoDatePipe } from '@jsverse/transloco-locale';
 import { HlmAlertImports } from '@spartan-ng/helm/alert';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
+import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
-import { AccountStatus, PatientsService } from '@api';
-import { finalize } from 'rxjs';
-import { TopbarAction } from '../../../core/topbar/topbar-action';
-import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
-import { parseBirthday } from '@shared/birthday';
-import { TranslocoDatePipe } from '@jsverse/transloco-locale';
-import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
-import { toast } from '@spartan-ng/brain/sonner';
-import { HttpErrorResponse } from '@angular/common/http';
+import { PatientsService } from '@api';
 import { parseApiError } from '@shared/api-error';
+import { parseBirthday } from '@shared/birthday';
+import { TopbarAction } from '../../../core/topbar/topbar-action';
+import PatientLinksTab from './patient-links-tab/patient-links-tab';
 
 interface PlaceholderAppointment {
   date: string;
@@ -40,13 +39,6 @@ interface PlaceholderVital {
   labelKey: string;
   value: string;
 }
-
-const STATUS_VARIANT = {
-  Active: 'success',
-  Created: 'secondary',
-  Invited: 'outline',
-  Suspended: 'destructive',
-} as const satisfies Record<AccountStatus, string>;
 
 @Component({
   selector: 'revomed-patient-detail',
@@ -64,6 +56,7 @@ const STATUS_VARIANT = {
     HlmTableImports,
     HlmTabsImports,
     HlmSpinnerImports,
+    PatientLinksTab,
   ],
   providers: [
     provideTranslocoScope({ scope: 'patients/patient-detail', alias: 'patientDetail' }),
@@ -143,20 +136,9 @@ export default class PatientDetail {
     return patient ? `${patient.firstName} ${patient.lastName}`.trim() : '';
   });
 
-  protected readonly fullLegalName = computed(() => {
-    const patient = this.data();
-    if (!patient) return '';
-
-    return [patient.firstName, patient.patronymic, patient.lastName]
-      .map((part) => part?.trim())
-      .filter(Boolean)
-      .join(' ');
-  });
-
   protected readonly address = computed(() => {
     const patient = this.data();
     if (!patient) return '';
-
     return [patient.streetAddress, patient.country]
       .map((part) => part?.trim())
       .filter(Boolean)
@@ -168,39 +150,11 @@ export default class PatientDetail {
     return value ? parseBirthday(value) : null;
   });
 
-  readonly statusVariant = computed(() => STATUS_VARIANT[this.patient()?.status ?? 'Created']);
-
-  // Loading state management
   readonly loading = signal(false);
   protected readonly isLoading = computed(() => this.resource.isLoading() || this.loading());
   protected retry() {
     this.loading.set(true);
     this.resource.reload();
     setTimeout(() => this.loading.set(false), 300);
-  }
-
-  // Invite state management
-  private readonly inviting = signal(false);
-  private readonly inviteDelay = signal(false);
-  protected readonly isInviting = computed(() => this.inviting() || this.inviteDelay());
-
-  protected sendInvite() {
-    this.inviting.set(true);
-    this.inviteDelay.set(true);
-    setTimeout(() => this.inviteDelay.set(false), 3000);
-
-    this.patientsService
-      .patientsInvite({ id: this.id() })
-      .pipe(finalize(() => this.inviting.set(false)))
-      .subscribe({
-        next: (response) => {
-          this.resource.reload();
-          // success toast, temporary like this:
-          toast.success(response.acceptanceLink);
-        },
-        error: () => {
-          // error toast, ignoring the error for now
-        },
-      });
   }
 }

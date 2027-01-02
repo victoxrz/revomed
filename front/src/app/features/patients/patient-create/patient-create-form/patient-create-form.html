@@ -49,21 +49,6 @@
         </div>
 
         <div hlmField>
-          <label hlmFieldLabel for="patronymic">
-            {{ t('patientCreate.fields.patronymic.label') }}
-          </label>
-          <input
-            hlmInput
-            id="patronymic"
-            type="text"
-            formControlName="patronymic"
-            autocomplete="additional-name"
-            [placeholder]="t('patientCreate.fields.patronymic.placeholder')"
-            maxlength="30"
-          />
-        </div>
-
-        <div hlmField>
           <label hlmFieldLabel for="idnp">{{ t('patientCreate.fields.idnp.label') }}</label>
           <input
             hlmInput
@@ -152,31 +137,31 @@
 
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:col-span-8">
         <div hlmField>
-          <label hlmFieldLabel for="email">
+          <label hlmFieldLabel for="contactEmail">
             {{ t('patientCreate.fields.email.label') }}
           </label>
           <input
             hlmInput
-            id="email"
+            id="contactEmail"
             type="email"
-            formControlName="email"
+            formControlName="contactEmail"
             autocomplete="email"
             inputmode="email"
             [placeholder]="t('patientCreate.fields.email.placeholder')"
             required
           />
-          <revomed-field-error [control]="patientForm.controls.email" />
+          <revomed-field-error [control]="patientForm.controls.contactEmail" />
         </div>
 
         <div hlmField>
-          <label hlmFieldLabel for="phone">
+          <label hlmFieldLabel for="contactPhone">
             {{ t('patientCreate.fields.phone.label') }}
           </label>
           <input
             hlmInput
-            id="phone"
+            id="contactPhone"
             type="tel"
-            formControlName="phone"
+            formControlName="contactPhone"
             autocomplete="tel"
             inputmode="tel"
             [placeholder]="t('patientCreate.fields.phone.placeholder')"
@@ -184,7 +169,7 @@
             class="font-mono tabular-nums"
             required
           />
-          <revomed-field-error [control]="patientForm.controls.phone" />
+          <revomed-field-error [control]="patientForm.controls.contactPhone" />
         </div>
 
         <div hlmField class="sm:col-span-2">
@@ -233,23 +218,6 @@
       </div>
 
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:col-span-8">
-        <div hlmField>
-          <label hlmFieldLabel for="job">
-            {{ t('patientCreate.fields.job.label') }}
-          </label>
-          <input
-            hlmInput
-            id="job"
-            type="text"
-            formControlName="job"
-            autocomplete="organization-title"
-            [placeholder]="t('patientCreate.fields.job.placeholder')"
-            maxlength="30"
-            required
-          />
-          <revomed-field-error [control]="patientForm.controls.job" />
-        </div>
-
         <div hlmField>
           <label hlmFieldLabel for="insurancePolicy">
             {{ t('patientCreate.fields.insurancePolicy.label') }}

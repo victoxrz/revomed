@@ -7,11 +7,6 @@
     "Invited": "Invitat",
     "Suspended": "Oprit"
   },
-  "invite": {
-    "message": "{{name}} nu a fost invitat încă. Trimiteți o invitație pentru a-i oferi acces la contul său.",
-    "send": "Trimite invitația",
-    "resend": "Retrimite invitația"
-  },
   "patientId": "ID #{{ id }}",
   "notFound": "Pacientul nu a fost găsit.",
   "actions": {
@@ -22,8 +17,42 @@
   "tabs": {
     "label": "Secțiunile fișei pacientului",
     "profile": "Profil",
+    "access": "Acces",
     "appointments": "Programări ({{ count }})",
     "vitals": "Semne vitale triaj"
+  },
+  "links": {
+    "empty": {
+      "title": "Niciun cont asociat",
+      "description": "Trimiteți o invitație prin e-mail pentru a oferi acces la portalul acestui pacient.",
+      "action": "Invită"
+    },
+    "table": {
+      "email": "Email",
+      "relationship": "Deținătorul contului",
+      "status": "Statut",
+      "linkedAt": "Asociat la"
+    },
+    "relationship": {
+      "Self": "Pacient",
+      "Parent": "Părinte"
+    },
+    "dialog": {
+      "title": "Asociază un cont",
+      "emailLabel": "Email",
+      "emailPlaceholder": "client@exemplu.md",
+      "relationshipLabel": "Această persoană este",
+      "Self": "Pacientul",
+      "Parent": "Părintele pacientului",
+      "cancel": "Anulează",
+      "submit": "Asociază contul",
+      "invitePrompt": "Nu există încă un cont pentru acest email. Invitați-l și asociați această fișă de pacient.",
+      "inviteAndLink": "Invită și asociază"
+    },
+    "toast": {
+      "linked": "Contul a fost asociat.",
+      "invited": "Persoana a fost invitată și asociată cu această fișă de pacient. Distribuiți acest link: {{ link }}"
+    }
   },
   "sections": {
     "identity": {
@@ -35,8 +64,8 @@
       "description": "Folosite pentru memento-uri, coduri de check-in și invitații în portal."
     },
     "employment": {
-      "title": "Angajare și asigurare",
-      "description": "Ocupația și polița de asigurare medicală activă."
+      "title": "Asigurare",
+      "description": "Polița de asigurare medicală activă."
     }
   },
   "fields": {
@@ -48,7 +77,6 @@
     "phone": "Telefon",
     "email": "Email",
     "address": "Adresă",
-    "occupation": "Ocupație",
     "insurancePolicy": "Poliță de asigurare"
   },
   "genderOptions": {

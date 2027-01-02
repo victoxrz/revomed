@@ -14,7 +14,7 @@
   },
   "empty": {
     "title": "No patients yet",
-    "description": "Register a patient to start building the directory."
+    "description": "Add your first patient to get started."
   },
   "pagination": {
     "label": "Pagination",

@@ -7,11 +7,6 @@
     "Invited": "Invited",
     "Suspended": "Suspended"
   },
-  "invite": {
-    "message": "{{name}} hasn't been invited yet. Send an invite to give them access to their account.",
-    "send": "Send invite",
-    "resend": "Resend invite"
-  },
   "patientId": "ID #{{ id }}",
   "notFound": "Patient not found.",
   "actions": {
@@ -22,8 +17,42 @@
   "tabs": {
     "label": "Patient record sections",
     "profile": "Profile",
+    "access": "Access",
     "appointments": "Appointments ({{ count }})",
     "vitals": "Triage vitals"
+  },
+  "links": {
+    "empty": {
+      "title": "No linked accounts",
+      "description": "Invite someone by email to give them access to this patient's portal.",
+      "action": "Invite"
+    },
+    "table": {
+      "email": "Email",
+      "relationship": "Account holder",
+      "status": "Status",
+      "linkedAt": "Linked at"
+    },
+    "relationship": {
+      "Self": "Patient",
+      "Parent": "Parent"
+    },
+    "dialog": {
+      "title": "Link an account",
+      "emailLabel": "Email",
+      "emailPlaceholder": "client@example.com",
+      "relationshipLabel": "This person is",
+      "Self": "The patient",
+      "Parent": "The patient's parent",
+      "cancel": "Cancel",
+      "submit": "Link account",
+      "invitePrompt": "No account exists for this email yet. Invite them and link this patient record.",
+      "inviteAndLink": "Invite and link"
+    },
+    "toast": {
+      "linked": "Account linked.",
+      "invited": "The person has been invited and linked to this patient record. Share this link: {{ link }}"
+    }
   },
   "sections": {
     "identity": {
@@ -35,8 +64,8 @@
       "description": "Used for reminders, check-in codes, and portal invites."
     },
     "employment": {
-      "title": "Employment & insurance",
-      "description": "Occupation and active medical insurance policy."
+      "title": "Insurance",
+      "description": "Active medical insurance policy."
     }
   },
   "fields": {
@@ -48,7 +77,6 @@
     "phone": "Phone",
     "email": "Email",
     "address": "Address",
-    "occupation": "Occupation",
     "insurancePolicy": "Insurance policy"
   },
   "genderOptions": {

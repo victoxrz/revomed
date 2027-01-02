@@ -1,0 +1,97 @@
+<ng-container *transloco="let t">
+  <hlm-dialog
+    [state]="open() ? 'open' : 'closed'"
+    [disableClose]="true"
+    (stateChanged)="onStateChanged($event)"
+    (closed)="onClosed()"
+  >
+    <hlm-dialog-content *hlmDialogPortal="let ctx">
+      <form [formGroup]="form" (ngSubmit)="link()" class="flex flex-col gap-4">
+        <hlm-dialog-header>
+          <h2 hlmDialogTitle>{{ t('patientDetail.links.dialog.title') }}</h2>
+        </hlm-dialog-header>
+
+        <div hlmField>
+          <label hlmFieldLabel for="invite-link-email">
+            {{ t('patientDetail.links.dialog.emailLabel') }}
+          </label>
+          <input
+            hlmInput
+            id="invite-link-email"
+            type="email"
+            formControlName="email"
+            autocomplete="email"
+            inputmode="email"
+            [placeholder]="t('patientDetail.links.dialog.emailPlaceholder')"
+            maxlength="256"
+            required
+          />
+          <revomed-field-error [control]="form.controls.email" />
+        </div>
+
+        <div hlmField>
+          <label hlmFieldLabel for="invite-link-relationship">
+            {{ t('patientDetail.links.dialog.relationshipLabel') }}
+          </label>
+          <hlm-native-select
+            class="w-full"
+            selectId="invite-link-relationship"
+            formControlName="relationship"
+          >
+            @for (option of relationships; track option) {
+              <option hlmNativeSelectOption [value]="option">
+                {{ t('patientDetail.links.dialog.' + option) }}
+              </option>
+            }
+          </hlm-native-select>
+          <revomed-field-error [control]="form.controls.relationship" />
+        </div>
+
+        @if (error(); as error) {
+          <hlm-alert variant="destructive">
+            <ng-icon name="lucideAlertCircle" />
+            <p hlmAlertDescription role="alert">{{ t(error) }}</p>
+          </hlm-alert>
+        }
+
+        @if (linkFailed()) {
+          <div class="flex flex-col gap-2 rounded-lg border border-border p-3">
+            <p class="text-sm text-muted-foreground">
+              {{ t('patientDetail.links.dialog.invitePrompt') }}
+            </p>
+            <button
+              hlmBtn
+              type="button"
+              variant="secondary"
+              [disabled]="busy() !== null"
+              (click)="inviteAndLink()"
+            >
+              @if (busy() === 'invite') {
+                <hlm-spinner data-icon="inline-start" />
+              }
+              {{ t('patientDetail.links.dialog.inviteAndLink') }}
+            </button>
+          </div>
+        }
+
+        <hlm-dialog-footer>
+          <button
+            hlmBtn
+            type="button"
+            variant="outline"
+            hlmDialogClose
+            [disabled]="busy() !== null"
+          >
+            {{ t('patientDetail.links.dialog.cancel') }}
+          </button>
+          <button hlmBtn type="submit" [disabled]="busy() !== null">
+            @if (busy() === 'link') {
+              <hlm-spinner data-icon="inline-start" />
+            }
+            {{ t('patientDetail.links.dialog.submit') }}
+          </button>
+        </hlm-dialog-footer>
+      </form>
+    </hlm-dialog-content>
+  </hlm-dialog>
+</ng-container>

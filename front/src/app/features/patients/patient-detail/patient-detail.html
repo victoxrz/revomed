@@ -52,13 +52,9 @@
                 <span class="font-mono text-xs text-muted-foreground tabular-nums">
                   {{ t('patientDetail.patientId', { id: p.id }) }}
                 </span>
-                <span hlmBadge [variant]="statusVariant()" role="status" class="rounded-sm text-xs">
-                  {{ t('patientDetail.accountStatus.' + p.status) }}
-                </span>
               } @else {
                 <div hlmSkeleton class="h-7 w-40"></div>
                 <div hlmSkeleton class="h-4 w-20"></div>
-                <div hlmSkeleton class="h-5 w-20"></div>
               }
             </div>
 
@@ -74,36 +70,11 @@
                 <hlm-dropdown-menu>
                   <hlm-dropdown-menu-group>
                     <button hlmDropdownMenuItem>{{ t('patientDetail.actions.edit') }}</button>
-                    <button hlmDropdownMenuItem [disabled]="inviting()" (click)="sendInvite()">
-                      {{ t('patientDetail.invite.resend') }}
-                    </button>
                   </hlm-dropdown-menu-group>
                 </hlm-dropdown-menu>
               </ng-template>
             </div>
           </div>
-
-          @if (p?.status === 'Created') {
-            <hlm-alert>
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <p hlmAlertDescription>
-                  {{ t('patientDetail.invite.message', { name: p?.firstName }) }}
-                </p>
-                <button
-                  hlmBtn
-                  size="sm"
-                  variant="outline"
-                  [disabled]="isInviting()"
-                  (click)="sendInvite()"
-                >
-                  @if (isInviting()) {
-                    <hlm-spinner data-icon="inline-start" />
-                  }
-                  {{ t('patientDetail.invite.send') }}
-                </button>
-              </div>
-            </hlm-alert>
-          }
         </div>
       }
     </div>
@@ -115,6 +86,9 @@
           <hlm-tabs-list variant="line" [attr.aria-label]="t('patientDetail.tabs.label')">
             <button hlmTabsTrigger="profile">
               {{ t('patientDetail.tabs.profile') }}
+            </button>
+            <button hlmTabsTrigger="links" [disabled]="!p">
+              {{ t('patientDetail.tabs.access') }}
             </button>
             <button hlmTabsTrigger="appointments" [disabled]="!p">
               {{ t('patientDetail.tabs.appointments', { count: placeholderAppointments.length }) }}
@@ -140,7 +114,7 @@
                 </dt>
                 <dd class="text-sm">
                   @if (p) {
-                    {{ fullLegalName() }}
+                    {{ displayName() }}
                   } @else {
                     <div hlmSkeleton class="h-5 w-56"></div>
                   }
@@ -151,7 +125,7 @@
                 <dt class="text-xs text-muted-foreground">{{ t('patientDetail.fields.idnp') }}</dt>
                 <dd class="font-mono text-sm tabular-nums">
                   @if (p) {
-                    {{ p.idnp }}
+                    {{ p.idnp || '—' }}
                   } @else {
                     <div hlmSkeleton class="h-5 w-32"></div>
                   }
@@ -195,7 +169,7 @@
                 </dt>
                 <dd class="font-mono text-sm">
                   @if (p) {
-                    {{ p.bloodType }}
+                    {{ p.bloodType || '—' }}
                   } @else {
                     <div hlmSkeleton class="h-5 w-10"></div>
                   }
@@ -215,7 +189,7 @@
                 <dt class="text-xs text-muted-foreground">{{ t('patientDetail.fields.phone') }}</dt>
                 <dd class="font-mono text-sm tabular-nums">
                   @if (p) {
-                    {{ p.phone }}
+                    {{ p.contactPhone }}
                   } @else {
                     <div hlmSkeleton class="h-5 w-32"></div>
                   }
@@ -226,7 +200,7 @@
                 <dt class="text-xs text-muted-foreground">{{ t('patientDetail.fields.email') }}</dt>
                 <dd class="text-sm">
                   @if (p) {
-                    {{ p.email }}
+                    {{ p.contactEmail || '—' }}
                   } @else {
                     <div hlmSkeleton class="h-5 w-44"></div>
                   }
@@ -239,7 +213,7 @@
                 </dt>
                 <dd class="text-sm">
                   @if (p) {
-                    {{ address() }}
+                    {{ address() || '—' }}
                   } @else {
                     <div hlmSkeleton class="h-5 w-64 max-w-full"></div>
                   }
@@ -257,19 +231,6 @@
             <dl class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 md:col-span-8">
               <div class="flex flex-col gap-1">
                 <dt class="text-xs text-muted-foreground">
-                  {{ t('patientDetail.fields.occupation') }}
-                </dt>
-                <dd class="text-sm">
-                  @if (p) {
-                    {{ p.job }}
-                  } @else {
-                    <div hlmSkeleton class="h-5 w-28"></div>
-                  }
-                </dd>
-              </div>
-
-              <div class="flex flex-col gap-1">
-                <dt class="text-xs text-muted-foreground">
                   {{ t('patientDetail.fields.insurancePolicy') }}
                 </dt>
                 <dd class="font-mono text-sm tabular-nums">
@@ -282,6 +243,13 @@
               </div>
             </dl>
           </section>
+        </div>
+
+        <!-- Links Tab -->
+        <div hlmTabsContent="links" class="flex flex-1 flex-col">
+          @if (p) {
+            <revomed-patient-links-tab [patientId]="p.id" />
+          }
         </div>
 
         <!-- Appointments Tab (placeholder data) -->

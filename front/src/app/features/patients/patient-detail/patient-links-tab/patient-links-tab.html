@@ -1,0 +1,109 @@
+<ng-container *transloco="let t">
+  <div class="flex flex-1 flex-col">
+    <div class="px-6 pt-6">
+      @if (error(); as error) {
+        <hlm-alert variant="destructive">
+          <div hlmAlertDescription class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 hlmAlertTitle>{{ t('errors.failedLoad') }}</h4>
+              <p>{{ t(error) }}</p>
+            </div>
+            <button hlmBtn variant="destructive" type="button" (click)="retry()">
+              {{ t('tryAgain') }}
+            </button>
+          </div>
+        </hlm-alert>
+      } @else {
+        <div hlmTableContainer class="w-full overflow-auto rounded-lg border border-border">
+          <table hlmTable class="border-collapse text-left">
+            <thead hlmTHead>
+              <tr hlmTr class="border-b border-border hover:bg-transparent">
+                <th hlmTh scope="col" class="h-auto px-6 py-2 text-xs">
+                  {{ t('patientDetail.links.table.email') }}
+                </th>
+                <th hlmTh scope="col" class="h-auto px-4 py-2 text-xs">
+                  {{ t('patientDetail.links.table.relationship') }}
+                </th>
+                <th hlmTh scope="col" class="h-auto px-4 py-2 text-xs">
+                  {{ t('patientDetail.links.table.status') }}
+                </th>
+                <th hlmTh scope="col" class="h-auto px-6 py-2 text-xs">
+                  {{ t('patientDetail.links.table.linkedAt') }}
+                </th>
+              </tr>
+            </thead>
+            <tbody hlmTBody class="divide-y divide-border">
+              @if (loading()) {
+                @for (row of [1, 2, 3]; track row) {
+                  <tr hlmTr class="hover:bg-transparent">
+                    <td hlmTd class="px-6 py-4">
+                      <div hlmSkeleton class="h-4 w-44"></div>
+                    </td>
+                    <td hlmTd class="px-4 py-4">
+                      <div hlmSkeleton class="h-4 w-20"></div>
+                    </td>
+                    <td hlmTd class="px-4 py-4">
+                      <div hlmSkeleton class="h-5 w-16"></div>
+                    </td>
+                    <td hlmTd class="px-6 py-4">
+                      <div hlmSkeleton class="h-4 w-24"></div>
+                    </td>
+                  </tr>
+                }
+              } @else if (links().length === 0) {
+                <tr hlmTr class="hover:bg-transparent">
+                  <td hlmTd colspan="4" class="p-6">
+                    <div hlmEmpty>
+                      <div hlmEmptyHeader>
+                        <h2 hlmEmptyTitle>{{ t('patientDetail.links.empty.title') }}</h2>
+                        <p hlmEmptyDescription>
+                          {{ t('patientDetail.links.empty.description') }}
+                        </p>
+                      </div>
+                      <div hlmEmptyContent>
+                        <button hlmBtn type="button" (click)="dialogOpen.set(true)">
+                          {{ t('patientDetail.links.empty.action') }}
+                        </button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              } @else {
+                @for (link of links(); track link.accountId) {
+                  <tr hlmTr>
+                    <td hlmTd class="px-6 py-4 text-sm">{{ link.email }}</td>
+                    <td hlmTd class="px-4 py-4 text-sm">
+                      {{ t('patientDetail.links.relationship.' + link.relationship) }}
+                    </td>
+                    <td hlmTd class="px-4 py-4">
+                      <span
+                        hlmBadge
+                        [variant]="statusVariant(link.status)"
+                        role="status"
+                        class="rounded-sm text-xs"
+                      >
+                        {{ t('patientDetail.accountStatus.' + link.status) }}
+                      </span>
+                    </td>
+                    <td hlmTd class="px-6 py-4 font-mono text-xs tabular-nums">
+                      {{
+                        link.linkedAt
+                          | translocoDate: { day: '2-digit', month: 'short', year: 'numeric' }
+                      }}
+                    </td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+
+    <revomed-invite-link-dialog
+      [patientId]="patientId()"
+      [(open)]="dialogOpen"
+      (linked)="retry()"
+    />
+  </div>
+</ng-container>

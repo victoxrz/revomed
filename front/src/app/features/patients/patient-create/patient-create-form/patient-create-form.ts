@@ -43,16 +43,14 @@ export class PatientCreateForm {
   protected readonly patientForm = inject(NonNullableFormBuilder).group({
     firstName: ['', Validators.required],
     lastName: ['', Validators.required],
-    patronymic: [null as string | null],
     idnp: ['', [Validators.required, idnp]],
     birthday: ['', Validators.required],
     gender: [null as Gender | null, Validators.required],
     bloodType: [null as BloodType | null, Validators.required],
-    email: ['', [Validators.required, Validators.email]],
-    phone: ['', Validators.required],
+    contactEmail: ['', [Validators.required, Validators.email]],
+    contactPhone: ['', Validators.required],
     streetAddress: ['', Validators.required],
     country: ['', Validators.required],
-    job: ['', Validators.required],
     insurancePolicy: [''],
   });
 
